@@ -9,11 +9,11 @@ import 'package:example/modals.dart';
 import 'package:example/suggested_example.dart';
 import 'package:example/smart_selection.dart';
 import 'package:example/user_model.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() => runApp(MyApp());
 
-Future<List<UserModel>> getData(filter) async {
+Future<List<UserModel>> getData(String filter) async {
   var response = await Dio().get(
     "https://63c1210999c0a15d28e1ec1d.mockapi.io/users",
     queryParameters: {"filter": filter},

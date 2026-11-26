@@ -11,7 +11,7 @@ import 'package:dropdown_search/src/utils.dart';
 import 'package:dropdown_search/src/widgets/custom_icon_button.dart';
 import 'package:dropdown_search/src/widgets/custom_inkwell.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'src/properties/dropdown_suffix_props.dart';
 import 'src/properties/items_load_mode.dart';

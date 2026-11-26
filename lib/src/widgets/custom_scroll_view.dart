@@ -1,5 +1,5 @@
 import 'package:dropdown_search/src/properties/scroll_props.dart';
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 
 class CustomSingleScrollView extends StatelessWidget {
   final ScrollProps scrollProps;

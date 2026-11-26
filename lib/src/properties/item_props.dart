@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Optional decoration for list row content (e.g. [ListTile]-style layout).
 class ItemProps<T> {

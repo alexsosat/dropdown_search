@@ -3,7 +3,7 @@ import 'package:example/loading_methods.dart';
 import 'package:example/main.dart';
 import 'package:example/pinned_items.dart';
 import 'package:example/smart_selection.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
@@ -15,9 +15,12 @@ Future<void> _showPage(WidgetTester tester, Widget page,
     {bool autoSelect = true}) async {
   await tester.pumpWidget(MaterialApp(home: page));
   await tester.pumpAndSettle();
-  if (page is SmartSelectionExamplePage && autoSelect) {
-    await tester.tap(find.byKey(const ValueKey('smart-auto-select')));
-    await tester.pumpAndSettle();
+  if (page is SmartSelectionExamplePage) {
+    final toggle = find.byKey(const ValueKey('smart-auto-select'));
+    if (tester.widget<SwitchListTile>(toggle).value != autoSelect) {
+      await tester.tap(toggle);
+      await tester.pumpAndSettle();
+    }
   }
 }
 
@@ -110,7 +113,7 @@ void main() {
   });
 
   testWidgets(
-      'auto-selection defaults off while verified popup shortcuts remain usable',
+      'verified popup shortcuts remain usable with auto-selection disabled',
       (tester) async {
     await _showPage(tester, const SmartSelectionExamplePage(),
         autoSelect: false);

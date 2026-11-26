@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:dropdown_search/src/data/data_sources/pinned_items_database.dart';
 import 'package:dropdown_search/src/widgets/custom_inkwell.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../dropdown_search.dart';
 import '../items_loader.dart';
