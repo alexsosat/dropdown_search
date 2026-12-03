@@ -1,4 +1,4 @@
-import 'package:dropdown_search/dropdown_search.dart';
+import 'package:selector_plus/selector_plus.dart';
 import 'package:material_ui/material_ui.dart';
 
 class SmartSelectionExamplePage extends StatefulWidget {
@@ -19,7 +19,7 @@ class _SmartSelectionExamplePageState extends State<SmartSelectionExamplePage> {
   };
 
   Duration _usageRange = const Duration(days: 7);
-  late GlobalKey<DropdownSearchState<String>> _dropdownKey;
+  late GlobalKey<SelectorPlusState<String>> _dropdownKey;
   late SmartSelectionProps<String> _smartProps;
   String? _selected;
   bool _clearing = false;
@@ -33,7 +33,7 @@ class _SmartSelectionExamplePageState extends State<SmartSelectionExamplePage> {
 
   void _resetDropdown() {
     // A new key simulates startup; ordinary rebuilds keep the same props/key.
-    _dropdownKey = GlobalKey<DropdownSearchState<String>>();
+    _dropdownKey = GlobalKey<SelectorPlusState<String>>();
     _smartProps = SmartSelectionProps<String>(
       tag: _tag,
       usageRange: _usageRange,
@@ -75,7 +75,7 @@ class _SmartSelectionExamplePageState extends State<SmartSelectionExamplePage> {
   Future<void> _clearHistory({bool onlyOld = false}) async {
     setState(() => _clearing = true);
     try {
-      await DropdownSearchCache.clearSmartSelection(
+      await SelectorPlusCache.clearSmartSelection(
         tag: _tag,
         olderThan: onlyOld ? _usageRange : null,
       );
@@ -166,7 +166,7 @@ class _SmartSelectionExamplePageState extends State<SmartSelectionExamplePage> {
                       'Changing the window restarts the dropdown without '
                       'deleting any saved usage.'),
                   const SizedBox(height: 24),
-                  DropdownSearch<String>(
+                  SelectorPlus<String>(
                     key: _dropdownKey,
                     items: (_, __) => List.of(_cities),
                     smartSelectionProps: _smartProps,

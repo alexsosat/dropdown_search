@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../dropdown_search.dart';
+import '../../selector_plus.dart';
 
 class SuggestedItemProps<T> {
   /// Show suggested shortcuts below the field from the first frame.

@@ -1,30 +1,30 @@
 import 'dart:async';
 
-import 'package:dropdown_search/src/data/data_sources/pinned_items_database.dart';
-import 'package:dropdown_search/src/widgets/custom_inkwell.dart';
+import 'package:selector_plus/src/data/data_sources/pinned_items_database.dart';
+import 'package:selector_plus/src/widgets/custom_inkwell.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../dropdown_search.dart';
+import '../../selector_plus.dart';
 import '../items_loader.dart';
-import '../dropdown_source.dart';
+import '../selector_source.dart';
 import 'checkbox_widget.dart';
 
-class DropdownSearchPopup<T> extends StatefulWidget {
+class SelectorPlusPopup<T> extends StatefulWidget {
   final ValueChanged<List<T>>? onChanged;
 
   /// Reports enabled user item taps, excluding automatic/programmatic changes.
   /// Gestures owned by the caller through interceptCallBacks are not observed.
   final ValueChanged<T>? onItemTapped;
-  final DropdownSearchOnFind<T>? items;
-  final DropdownSearchItemAsString<T>? itemAsString;
-  final DropdownSearchFilterFn<T>? filterFn;
-  final DropdownSearchCompareFn<T>? compareFn;
+  final SelectorPlusOnFind<T>? items;
+  final SelectorPlusItemAsString<T>? itemAsString;
+  final SelectorPlusFilterFn<T>? filterFn;
+  final SelectorPlusCompareFn<T>? compareFn;
   final List<T> defaultSelectedItems;
   final PopupPropsMultiSelection<T> popupProps;
   final bool isMultiSelectionMode;
 
-  const DropdownSearchPopup({
+  const SelectorPlusPopup({
     super.key,
     required this.popupProps,
     this.defaultSelectedItems = const [],
@@ -38,10 +38,10 @@ class DropdownSearchPopup<T> extends StatefulWidget {
   });
 
   @override
-  DropdownSearchPopupState<T> createState() => DropdownSearchPopupState<T>();
+  SelectorPlusPopupState<T> createState() => SelectorPlusPopupState<T>();
 }
 
-class DropdownSearchPopupState<T> extends State<DropdownSearchPopup<T>> {
+class SelectorPlusPopupState<T> extends State<SelectorPlusPopup<T>> {
   final StreamController<List<T>> _itemsStream = StreamController.broadcast();
   final ValueNotifier<bool> _loadingNotifier = ValueNotifier(false);
   final List<T> _cachedItems = [];
@@ -233,7 +233,7 @@ class DropdownSearchPopupState<T> extends State<DropdownSearchPopup<T>> {
   }
 
   @override
-  void didUpdateWidget(covariant DropdownSearchPopup<T> oldWidget) {
+  void didUpdateWidget(covariant SelectorPlusPopup<T> oldWidget) {
     if (!listEquals(
         oldWidget.defaultSelectedItems, widget.defaultSelectedItems)) {
       _selectedItemsNotifier.value = widget.defaultSelectedItems;
@@ -370,6 +370,9 @@ class DropdownSearchPopupState<T> extends State<DropdownSearchPopup<T>> {
                                     .listViewProps.addRepaintBoundaries,
                                 addSemanticIndexes: widget.popupProps
                                     .listViewProps.addSemanticIndexes,
+                                // Keep the public double-based setting usable
+                                // on Flutter SDKs before scrollCacheExtent.
+                                // ignore: deprecated_member_use
                                 cacheExtent:
                                     widget.popupProps.listViewProps.cacheExtent,
                                 semanticChildCount: widget.popupProps

@@ -1,6 +1,6 @@
 /// Controls when the dropdown invokes its items callback.
 enum ItemsLoadMode {
-  /// Only an explicit call to `DropdownSearchState.loadItems` loads items.
+  /// Only an explicit call to `SelectorPlusState.loadItems` loads items.
   manual,
 
   /// Load items every time the popup opens (the default behavior).

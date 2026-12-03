@@ -1,33 +1,33 @@
-name: dropdown_search
-description: Simple, reactive and highly customizable Flutter Dropdown with a
-  lot of features (search, popups platform, async/sync,...) with multi mode like
-  menu, dialog, bottomSheet and etc.
-version: 6.1.3
-homepage: https://github.com/salim-lachdhaf
-git: https://github.com/salim-lachdhaf/dropdown_search
-repository: https://github.com/salim-lachdhaf/dropdown_search
+name: selector_plus
+description: Highly customizable Flutter selector and searchable dropdown with
+  smart selection, item load caching, pinned items, suggestions, and multi-mode
+  popups.
+version: 1.0.0
+homepage: https://github.com/alexsosat
+repository: https://github.com/alexsosat/selector_plus
+issue_tracker: https://github.com/alexsosat/selector_plus/issues
 
 environment:
-  sdk: ">=2.17.0 <4.0.0"
+  sdk: ">=3.0.0 <4.0.0"
 
 dependencies:
   cupertino_icons: ^1.0.8
+  cupertino_ui: ^1.1.7
   flutter:
     sdk: flutter
+  material_ui: ^1.12.0
   shared_preferences: ^2.5.5
 
-  material_ui: any
-  cupertino_ui: any
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  shared_preferences_platform_interface: ^2.4.1
   lints: ^6.1.0
   pana: ^0.23.19
+  shared_preferences_platform_interface: ^2.4.1
 
 topics:
+  - selector
   - dropdown
   - autocomplete
   - form
-  - material
   - popups

@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:dropdown_search/dropdown_search.dart';
+import 'package:selector_plus/selector_plus.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -31,13 +31,13 @@ PopupProps<String> _props(PopupMode mode) {
 
 Future<void> _mount(
   WidgetTester tester,
-  GlobalKey<DropdownSearchState<String>> key, {
-  required DropdownSearchOnFind<String> items,
+  GlobalKey<SelectorPlusState<String>> key, {
+  required SelectorPlusOnFind<String> items,
   ItemsLoadMode mode = ItemsLoadMode.onOpen,
   PopupMode popupMode = PopupMode.dialog,
   PopupProps<String>? props,
   bool multi = false,
-  DropdownSearchFilterFn<String>? filterFn,
+  SelectorPlusFilterFn<String>? filterFn,
 }) async {
   final popupProps = props ?? _props(popupMode);
   await tester.pumpWidget(MaterialApp(
@@ -46,14 +46,14 @@ Future<void> _mount(
         child: SizedBox(
           width: 300,
           child: multi
-              ? DropdownSearch<String>.multiSelection(
+              ? SelectorPlus<String>.multiSelection(
                   key: key,
                   items: items,
                   itemsLoadMode: mode,
                   filterFn: filterFn,
                   popupProps: PopupPropsMultiSelection.from(popupProps),
                 )
-              : DropdownSearch<String>(
+              : SelectorPlus<String>(
                   key: key,
                   items: items,
                   itemsLoadMode: mode,
@@ -68,17 +68,17 @@ Future<void> _mount(
 
 Future<void> _open(
   WidgetTester tester,
-  GlobalKey<DropdownSearchState<String>> key,
+  GlobalKey<SelectorPlusState<String>> key,
 ) async {
-  key.currentState!.openDropDownSearch();
+  key.currentState!.openSelectorPlus();
   await tester.pumpAndSettle();
 }
 
 Future<void> _close(
   WidgetTester tester,
-  GlobalKey<DropdownSearchState<String>> key,
+  GlobalKey<SelectorPlusState<String>> key,
 ) async {
-  key.currentState!.closeDropDownSearch();
+  key.currentState!.closeSelectorPlus();
   await tester.pumpAndSettle();
 }
 
@@ -94,7 +94,7 @@ void main() {
 
       testWidgets('default reloads on every opening ($description)',
           (tester) async {
-        final key = GlobalKey<DropdownSearchState<String>>();
+        final key = GlobalKey<SelectorPlusState<String>>();
         var calls = 0;
         await _mount(tester, key,
             popupMode: popupMode,
@@ -111,7 +111,7 @@ void main() {
 
       testWidgets('manual never loads automatically ($description)',
           (tester) async {
-        final key = GlobalKey<DropdownSearchState<String>>();
+        final key = GlobalKey<SelectorPlusState<String>>();
         var calls = 0;
         await _mount(tester, key,
             mode: ItemsLoadMode.manual,
@@ -139,7 +139,7 @@ void main() {
       });
 
       testWidgets('first opening loads once ($description)', (tester) async {
-        final key = GlobalKey<DropdownSearchState<String>>();
+        final key = GlobalKey<SelectorPlusState<String>>();
         var calls = 0;
         await _mount(tester, key,
             mode: ItemsLoadMode.onFirstOpen,
@@ -165,7 +165,7 @@ void main() {
 
   for (final mode in [ItemsLoadMode.manual, ItemsLoadMode.onFirstOpen]) {
     testWidgets('preload and closed refresh work in $mode', (tester) async {
-      final key = GlobalKey<DropdownSearchState<String>>();
+      final key = GlobalKey<SelectorPlusState<String>>();
       var calls = 0;
       await _mount(tester, key,
           mode: mode, items: (_, __) => ['item-${++calls}']);
@@ -183,7 +183,7 @@ void main() {
 
     testWidgets('refresh replaces rather than appends in $mode',
         (tester) async {
-      final key = GlobalKey<DropdownSearchState<String>>();
+      final key = GlobalKey<SelectorPlusState<String>>();
       var calls = 0;
       final shown = <List<String>>[];
       await _mount(tester, key,
@@ -210,7 +210,7 @@ void main() {
 
     testWidgets('local search overrides popup cache and remote flags in $mode',
         (tester) async {
-      final key = GlobalKey<DropdownSearchState<String>>();
+      final key = GlobalKey<SelectorPlusState<String>>();
       var calls = 0;
       await _mount(tester, key,
           mode: mode,
@@ -234,7 +234,7 @@ void main() {
 
     testWidgets('ordinary rebuilds and callback replacement preserve $mode',
         (tester) async {
-      final key = GlobalKey<DropdownSearchState<String>>();
+      final key = GlobalKey<SelectorPlusState<String>>();
       var calls = 0;
       await _mount(tester, key, mode: mode, items: (_, __) {
         calls++;
@@ -256,7 +256,7 @@ void main() {
   }
 
   testWidgets('successful empty first load is cached', (tester) async {
-    final key = GlobalKey<DropdownSearchState<String>>();
+    final key = GlobalKey<SelectorPlusState<String>>();
     var calls = 0;
     await _mount(tester, key, mode: ItemsLoadMode.onFirstOpen, items: (_, __) {
       calls++;
@@ -272,7 +272,7 @@ void main() {
 
   testWidgets('failed initial load retries on the next opening',
       (tester) async {
-    final key = GlobalKey<DropdownSearchState<String>>();
+    final key = GlobalKey<SelectorPlusState<String>>();
     var calls = 0;
     await _mount(tester, key,
         mode: ItemsLoadMode.onFirstOpen,
@@ -292,7 +292,7 @@ void main() {
 
   testWidgets('failed refresh propagates and retains the last successful list',
       (tester) async {
-    final key = GlobalKey<DropdownSearchState<String>>();
+    final key = GlobalKey<SelectorPlusState<String>>();
     var calls = 0;
     await _mount(tester, key,
         mode: ItemsLoadMode.manual,
@@ -316,7 +316,7 @@ void main() {
 
   testWidgets('concurrent requests share a load and return separate lists',
       (tester) async {
-    final key = GlobalKey<DropdownSearchState<String>>();
+    final key = GlobalKey<SelectorPlusState<String>>();
     final pending = Completer<List<String>>();
     var calls = 0;
     await _mount(tester, key, mode: ItemsLoadMode.onFirstOpen, items: (_, __) {
@@ -325,7 +325,7 @@ void main() {
     });
     final first = key.currentState!.loadItems();
     final second = key.currentState!.loadItems();
-    key.currentState!.openDropDownSearch();
+    key.currentState!.openSelectorPlus();
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     expect(calls, 1);
@@ -341,14 +341,14 @@ void main() {
 
   testWidgets('closing during a load retains its result for reopening',
       (tester) async {
-    final key = GlobalKey<DropdownSearchState<String>>();
+    final key = GlobalKey<SelectorPlusState<String>>();
     final pending = Completer<List<String>>();
     var calls = 0;
     await _mount(tester, key, mode: ItemsLoadMode.onFirstOpen, items: (_, __) {
       calls++;
       return pending.future;
     });
-    key.currentState!.openDropDownSearch();
+    key.currentState!.openSelectorPlus();
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     await _close(tester, key);
@@ -361,13 +361,13 @@ void main() {
   });
 
   testWidgets('disposal ignores late loading results', (tester) async {
-    final key = GlobalKey<DropdownSearchState<String>>();
+    final key = GlobalKey<SelectorPlusState<String>>();
     final pending = Completer<List<String>>();
     await _mount(tester, key,
         mode: ItemsLoadMode.manual, items: (_, __) => pending.future);
     final state = key.currentState!;
     final load = state.loadItems();
-    state.openDropDownSearch();
+    state.openSelectorPlus();
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pumpWidget(const SizedBox());
@@ -380,7 +380,7 @@ void main() {
 
   testWidgets('mode changes reset the cache and discard old pending results',
       (tester) async {
-    final key = GlobalKey<DropdownSearchState<String>>();
+    final key = GlobalKey<SelectorPlusState<String>>();
     final pending = Completer<List<String>>();
     await _mount(tester, key,
         mode: ItemsLoadMode.manual, items: (_, __) => pending.future);
@@ -399,7 +399,7 @@ void main() {
 
   testWidgets('changing modes while open updates the active popup',
       (tester) async {
-    final key = GlobalKey<DropdownSearchState<String>>();
+    final key = GlobalKey<SelectorPlusState<String>>();
     var calls = 0;
     List<String> items(String filter, LoadProps? props) => ['item-${++calls}'];
     await _mount(tester, key, mode: ItemsLoadMode.onFirstOpen, items: items);
@@ -421,7 +421,7 @@ void main() {
   testWidgets(
       'explicit onOpen loading refreshes without changing reopen policy',
       (tester) async {
-    final key = GlobalKey<DropdownSearchState<String>>();
+    final key = GlobalKey<SelectorPlusState<String>>();
     var calls = 0;
     await _mount(tester, key, items: (_, __) => ['item-${++calls}']);
     await key.currentState!.loadItems();
@@ -437,7 +437,7 @@ void main() {
 
   testWidgets('retrieveItems does not populate the manual cache',
       (tester) async {
-    final key = GlobalKey<DropdownSearchState<String>>();
+    final key = GlobalKey<SelectorPlusState<String>>();
     await _mount(tester, key,
         mode: ItemsLoadMode.manual, items: (_, __) => ['retrieved']);
     expect(await key.currentState!.retrieveItems(), ['retrieved']);
@@ -447,7 +447,7 @@ void main() {
 
   testWidgets('onOpen keeps remote search and pagination props',
       (tester) async {
-    final key = GlobalKey<DropdownSearchState<String>>();
+    final key = GlobalKey<SelectorPlusState<String>>();
     final filters = <String>[];
     final pages = <LoadProps?>[];
     await _mount(tester, key,
@@ -474,14 +474,14 @@ void main() {
 
   testWidgets('explicit refresh supersedes a pending onOpen result',
       (tester) async {
-    final key = GlobalKey<DropdownSearchState<String>>();
+    final key = GlobalKey<SelectorPlusState<String>>();
     final pending = Completer<List<String>>();
     var calls = 0;
     await _mount(tester, key, items: (_, __) {
       if (calls++ == 0) return pending.future;
       return ['refreshed'];
     });
-    key.currentState!.openDropDownSearch();
+    key.currentState!.openSelectorPlus();
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     await key.currentState!.loadItems();
@@ -494,11 +494,11 @@ void main() {
 
   testWidgets('changing modes during first-open loading ignores the old result',
       (tester) async {
-    final key = GlobalKey<DropdownSearchState<String>>();
+    final key = GlobalKey<SelectorPlusState<String>>();
     final pending = Completer<List<String>>();
     await _mount(tester, key,
         mode: ItemsLoadMode.onFirstOpen, items: (_, __) => pending.future);
-    key.currentState!.openDropDownSearch();
+    key.currentState!.openSelectorPlus();
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     await _mount(tester, key,
@@ -513,7 +513,7 @@ void main() {
 
   testWidgets('mode changes work without rebuilding the popup route',
       (tester) async {
-    final key = GlobalKey<DropdownSearchState<String>>();
+    final key = GlobalKey<SelectorPlusState<String>>();
     final mode = ValueNotifier(ItemsLoadMode.onFirstOpen);
     addTearDown(mode.dispose);
     final pending = Completer<List<String>>();
@@ -521,7 +521,7 @@ void main() {
       home: Scaffold(
         body: ValueListenableBuilder<ItemsLoadMode>(
           valueListenable: mode,
-          builder: (_, value, __) => DropdownSearch<String>(
+          builder: (_, value, __) => SelectorPlus<String>(
             key: key,
             itemsLoadMode: value,
             items: (_, __) {
@@ -533,7 +533,7 @@ void main() {
         ),
       ),
     ));
-    key.currentState!.openDropDownSearch();
+    key.currentState!.openSelectorPlus();
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     mode.value = ItemsLoadMode.onOpen;
@@ -551,14 +551,14 @@ void main() {
         infiniteScrollProps: InfiniteScrollProps(),
       );
       expect(
-        () => DropdownSearch<String>(itemsLoadMode: mode, popupProps: props),
+        () => SelectorPlus<String>(itemsLoadMode: mode, popupProps: props),
         throwsAssertionError,
       );
     });
     testWidgets('infinite scroll is rejected at runtime for multi $mode',
         (tester) async {
       await tester.pumpWidget(MaterialApp(
-        home: DropdownSearch<String>.multiSelection(
+        home: SelectorPlus<String>.multiSelection(
           itemsLoadMode: mode,
           popupProps: const PopupPropsMultiSelection.dialog(
             disableFilter: true,

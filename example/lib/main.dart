@@ -1,5 +1,5 @@
 import 'package:dio/dio.dart';
-import 'package:dropdown_search/dropdown_search.dart';
+import 'package:selector_plus/selector_plus.dart';
 import 'package:example/bottom_sheets.dart';
 import 'package:example/dialogs.dart';
 import 'package:example/loading_methods.dart';
@@ -31,7 +31,7 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'dropdownSearch Demo',
+      title: 'selectorPlus Demo',
       //enable this line if you want test Dark Mode
       theme: ThemeData.dark(),
       home: MyHomePage(),
@@ -40,7 +40,7 @@ class MyApp extends StatelessWidget {
 }
 
 class MyHomePage extends StatelessWidget {
-  final dropDownKey = GlobalKey<DropdownSearchState>();
+  final dropDownKey = GlobalKey<SelectorPlusState>();
 
   @override
   Widget build(BuildContext context) {
@@ -52,7 +52,7 @@ class MyHomePage extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: DropdownSearch<String>(
+                child: SelectorPlus<String>(
                   key: dropDownKey,
                   selectedItem: "Menu",
                   items: (filter, infiniteScrollProps) => [
@@ -157,7 +157,7 @@ class MyHomePage extends StatelessWidget {
           ),
           Padding(padding: EdgeInsets.only(top: 20)),
           Text(
-            'DropdownSearch Anatomy',
+            'SelectorPlus Anatomy',
             style: TextStyle(
                 fontWeight: FontWeight.bold, fontStyle: FontStyle.italic),
             textAlign: TextAlign.center,

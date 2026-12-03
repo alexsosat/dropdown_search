@@ -1,8 +1,8 @@
 import 'dart:convert';
 
-import 'package:dropdown_search/dropdown_search.dart';
-import 'package:dropdown_search/src/data/data_sources/pinned_items_database.dart';
-import 'package:dropdown_search/src/data/data_sources/smart_selection_database.dart';
+import 'package:selector_plus/selector_plus.dart';
+import 'package:selector_plus/src/data/data_sources/pinned_items_database.dart';
+import 'package:selector_plus/src/data/data_sources/smart_selection_database.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
@@ -26,7 +26,7 @@ void main() {
     backend.failReads = false;
     backend.failWrites = false;
     backend.failSmartClear = false;
-    await DropdownSearchCache.clearAll();
+    await SelectorPlusCache.clearAll();
   });
 
   Future<void> click(String item, {DateTime? at, String tag = 'a'}) =>
@@ -127,9 +127,9 @@ void main() {
   });
 
   final clearers = <String, Future<void> Function({String? tag})>{
-    'smart': DropdownSearchCache.clearSmartSelection,
-    'pins': DropdownSearchCache.clearPinnedItems,
-    'all': DropdownSearchCache.clearAll,
+    'smart': SelectorPlusCache.clearSmartSelection,
+    'pins': SelectorPlusCache.clearPinnedItems,
+    'all': SelectorPlusCache.clearAll,
   };
   for (final entry in clearers.entries) {
     for (final tag in <String?>[null, 'a']) {
@@ -160,7 +160,7 @@ void main() {
     await prefs.setStringList('dropdown_search:pinned_items:orphan', ['value']);
     await prefs.setString('dropdown_search:smart_selection:orphan', '{}');
     await pins.addItem(tag: 'a', item: 'value');
-    await DropdownSearchCache.clearAll();
+    await SelectorPlusCache.clearAll();
     expect(
         (await prefs.getKeys())
             .where((key) => key.startsWith('dropdown_search:')),
@@ -175,7 +175,7 @@ void main() {
       writes.add(click('old'));
       writes.add(pins.addItem(tag: 'a', item: '$i'));
     }
-    final clear = DropdownSearchCache.clearAll();
+    final clear = SelectorPlusCache.clearAll();
     await Future.wait([...writes, clear]);
     expect(await winner(), isNull);
     expect(pins.get('a'), isEmpty);
@@ -223,8 +223,8 @@ void main() {
 
   final ageClearers =
       <String, Future<void> Function({String? tag, Duration? olderThan})>{
-    'smart': DropdownSearchCache.clearSmartSelection,
-    'all': DropdownSearchCache.clearAll,
+    'smart': SelectorPlusCache.clearSmartSelection,
+    'all': SelectorPlusCache.clearAll,
   };
   for (final entry in ageClearers.entries) {
     for (final tag in <String?>[null, 'a']) {
@@ -330,10 +330,10 @@ void main() {
     await click('value');
     await pins.addItem(tag: 'a', item: 'value');
     backend.failSmartClear = true;
-    await expectLater(DropdownSearchCache.clearAll(), throwsStateError);
+    await expectLater(SelectorPlusCache.clearAll(), throwsStateError);
     expect(pins.get('a'), isEmpty);
     backend.failSmartClear = false;
-    await DropdownSearchCache.clearAll();
+    await SelectorPlusCache.clearAll();
     expect(await winner(), isNull);
   });
 }

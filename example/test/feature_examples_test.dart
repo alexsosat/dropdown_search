@@ -1,4 +1,4 @@
-import 'package:dropdown_search/dropdown_search.dart';
+import 'package:selector_plus/selector_plus.dart';
 import 'package:example/loading_methods.dart';
 import 'package:example/main.dart';
 import 'package:example/pinned_items.dart';
@@ -36,11 +36,11 @@ Future<void> _press(WidgetTester tester, String label) async {
   await tester.pumpAndSettle();
 }
 
-DropdownSearchState<String> _smartState(WidgetTester tester) => tester
-    .state<DropdownSearchState<String>>(find.byType(DropdownSearch<String>));
+SelectorPlusState<String> _smartState(WidgetTester tester) => tester
+    .state<SelectorPlusState<String>>(find.byType(SelectorPlus<String>));
 
 Future<void> _selectCity(WidgetTester tester, String city) async {
-  final dropdown = find.byType(DropdownSearch<String>);
+  final dropdown = find.byType(SelectorPlus<String>);
   await _reveal(tester, dropdown);
   await tester.tap(dropdown);
   await tester.pumpAndSettle();
@@ -50,7 +50,7 @@ Future<void> _selectCity(WidgetTester tester, String city) async {
 
 Finder _modeDropdown(ItemsLoadMode mode) => find.descendant(
       of: find.byKey(ValueKey('loading-${mode.name}')),
-      matching: find.byType(DropdownSearch<String>),
+      matching: find.byType(SelectorPlus<String>),
     );
 
 int _requests(WidgetTester tester, ItemsLoadMode mode) => int.parse(tester
@@ -68,8 +68,8 @@ Future<void> _openMode(WidgetTester tester, ItemsLoadMode mode) async {
 
 Future<void> _closeMode(WidgetTester tester, ItemsLoadMode mode) async {
   tester
-      .state<DropdownSearchState<String>>(_modeDropdown(mode))
-      .closeDropDownSearch();
+      .state<SelectorPlusState<String>>(_modeDropdown(mode))
+      .closeSelectorPlus();
   await tester.pumpAndSettle();
 }
 
@@ -81,8 +81,8 @@ void main() {
   });
   setUp(() async {
     preferences.failClears = false;
-    await DropdownSearchCache.clearSmartSelection(tag: _smartTag);
-    await DropdownSearchCache.clearPinnedItems(
+    await SelectorPlusCache.clearSmartSelection(tag: _smartTag);
+    await SelectorPlusCache.clearPinnedItems(
         tag: 'example_pinned_items_page');
   });
 
@@ -121,7 +121,7 @@ void main() {
     await _selectCity(tester, 'Tokyo');
     await _press(tester, 'Restart dropdown');
     expect(find.text('Selected value: None'), findsOneWidget);
-    final dropdown = find.byType(DropdownSearch<String>);
+    final dropdown = find.byType(SelectorPlus<String>);
     await _reveal(tester, dropdown);
     await tester.tap(dropdown);
     await tester.pumpAndSettle();
@@ -241,13 +241,13 @@ void main() {
       (tester) async {
     await _showPage(tester, const PinnedItemsExamplePage());
     Future<void> open() async {
-      await _reveal(tester, find.byType(DropdownSearch<String>));
-      await tester.tap(find.byType(DropdownSearch<String>));
+      await _reveal(tester, find.byType(SelectorPlus<String>));
+      await tester.tap(find.byType(SelectorPlus<String>));
       await tester.pumpAndSettle();
     }
 
     Future<void> close() async {
-      _smartState(tester).closeDropDownSearch();
+      _smartState(tester).closeSelectorPlus();
       await tester.pumpAndSettle();
     }
 
@@ -315,7 +315,7 @@ void main() {
     testWidgets('home selector opens $label', (tester) async {
       await tester.pumpWidget(MyApp());
       await tester.pumpAndSettle();
-      await tester.tap(find.byType(DropdownSearch<String>));
+      await tester.tap(find.byType(SelectorPlus<String>));
       await tester.pumpAndSettle();
       final option = find.widgetWithText(ListTile, label);
       await _reveal(tester, option);

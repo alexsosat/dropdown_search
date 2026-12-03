@@ -4,7 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter/foundation.dart';
 
 import 'properties/items_load_mode.dart';
-import 'dropdown_source.dart';
+import 'selector_source.dart';
 
 /// Loading state owned by the dropdown rather than its short-lived popup.
 class ItemsLoader<T> extends ChangeNotifier {
@@ -90,7 +90,7 @@ class ItemsLoader<T> extends ChangeNotifier {
 /// Connects the popup to its owner's source, selection and shortcut state.
 class ItemsLoaderScope<T> extends InheritedWidget {
   final ItemsLoader<T> loader;
-  final DropdownSource<T>? source;
+  final SelectorSource<T>? source;
   final ValueListenable<SmartSelectionPresentation<T>>? smartSelection;
   final ValueListenable<List<T>>? selectedItems;
   final ValueListenable<List<T>>? suggestedItems;

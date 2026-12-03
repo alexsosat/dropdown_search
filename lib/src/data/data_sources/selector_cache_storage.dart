@@ -1,8 +1,8 @@
 import 'dart:async';
 
 /// Orders persistence operations across history writes and cache clearing.
-/// Serialization applies to dropdowns in the current isolate.
-class DropdownCacheStorage {
+/// Serialization applies to selectors in the current isolate.
+class SelectorCacheStorage {
   static Future<void>? _pending;
   static int _smartGeneration = 0;
   static final Map<String, int> _smartTagGenerations = {};

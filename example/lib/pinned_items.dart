@@ -1,4 +1,4 @@
-import 'package:dropdown_search/dropdown_search.dart';
+import 'package:selector_plus/selector_plus.dart';
 import 'package:material_ui/material_ui.dart';
 
 class PinnedItemsExamplePage extends StatefulWidget {
@@ -11,19 +11,19 @@ class PinnedItemsExamplePage extends StatefulWidget {
 class _PinnedItemsExamplePageState extends State<PinnedItemsExamplePage> {
   static const _tag = 'example_pinned_items_page';
   static const _cities = ['London', 'Paris', 'Tokyo', 'Sydney', 'New York'];
-  GlobalKey<DropdownSearchState<String>> _dropdownKey = GlobalKey();
+  GlobalKey<SelectorPlusState<String>> _dropdownKey = GlobalKey();
   String? _selected;
   bool _clearing = false;
 
   void _restart() {
-    _dropdownKey = GlobalKey<DropdownSearchState<String>>();
+    _dropdownKey = GlobalKey<SelectorPlusState<String>>();
     _selected = null;
   }
 
   Future<void> _clearPins() async {
     setState(() => _clearing = true);
     try {
-      await DropdownSearchCache.clearPinnedItems(tag: _tag);
+      await SelectorPlusCache.clearPinnedItems(tag: _tag);
       if (!mounted) return;
       setState(_restart);
       ScaffoldMessenger.of(context)
@@ -64,7 +64,7 @@ class _PinnedItemsExamplePageState extends State<PinnedItemsExamplePage> {
                     'order you pinned them. Tap the star again to unpin.',
                   ),
                   const SizedBox(height: 24),
-                  DropdownSearch<String>(
+                  SelectorPlus<String>(
                     key: _dropdownKey,
                     enabled: !_clearing,
                     items: (_, __) => List.of(_cities),

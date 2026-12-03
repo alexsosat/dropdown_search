@@ -1,15 +1,16 @@
-library dropdown_search;
+// ignore: unnecessary_library_name
+library selector_plus;
 
 import 'dart:async';
-import 'src/data/data_sources/dropdown_cache_storage.dart';
+import 'src/data/data_sources/selector_cache_storage.dart';
 import 'src/data/data_sources/smart_selection_database.dart';
 import 'src/properties/smart_selection_props.dart';
-import 'package:dropdown_search/src/properties/dropdown_props.dart';
-import 'package:dropdown_search/src/properties/infinite_scroll_props.dart';
-import 'package:dropdown_search/src/properties/scroll_props.dart';
-import 'package:dropdown_search/src/utils.dart';
-import 'package:dropdown_search/src/widgets/custom_icon_button.dart';
-import 'package:dropdown_search/src/widgets/custom_inkwell.dart';
+import 'package:selector_plus/src/properties/dropdown_props.dart';
+import 'package:selector_plus/src/properties/infinite_scroll_props.dart';
+import 'package:selector_plus/src/properties/scroll_props.dart';
+import 'package:selector_plus/src/utils.dart';
+import 'package:selector_plus/src/widgets/custom_icon_button.dart';
+import 'package:selector_plus/src/widgets/custom_inkwell.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -17,10 +18,10 @@ import 'src/properties/dropdown_suffix_props.dart';
 import 'src/properties/items_load_mode.dart';
 import 'src/properties/popup_props.dart';
 import 'src/items_loader.dart';
-import 'src/dropdown_source.dart';
+import 'src/selector_source.dart';
 import 'src/widgets/custom_scroll_view.dart';
 import 'src/widgets/popup_menu.dart';
-import 'src/widgets/dropdown_search_popup.dart';
+import 'src/widgets/selector_plus_popup.dart';
 
 export 'src/properties/bottom_sheet_props.dart';
 export 'src/properties/clear_button_props.dart';
@@ -29,7 +30,7 @@ export 'src/properties/dropdown_props.dart';
 export 'src/properties/suggested_item_props.dart';
 export 'src/properties/pinned_items_props.dart';
 export 'src/properties/smart_selection_props.dart';
-export 'src/dropdown_search_cache.dart';
+export 'src/selector_plus_cache.dart';
 export 'src/properties/icon_button_props.dart';
 export 'src/properties/item_props.dart';
 export 'src/properties/list_view_props.dart';
@@ -41,25 +42,25 @@ export 'src/properties/text_field_props.dart';
 export 'src/properties/infinite_scroll_props.dart';
 export 'src/properties/items_load_mode.dart';
 export 'src/properties/scroll_props.dart';
-export 'src/widgets/dropdown_search_popup.dart';
+export 'src/widgets/selector_plus_popup.dart';
 export 'src/properties/dropdown_suffix_props.dart';
 
-typedef DropdownSearchOnFind<T> = FutureOr<List<T>> Function(
+typedef SelectorPlusOnFind<T> = FutureOr<List<T>> Function(
     String filter, LoadProps? loadProps);
-typedef DropdownSearchItemAsString<T> = String Function(T item);
-typedef DropdownSearchFilterFn<T> = bool Function(T item, String filter);
-typedef DropdownSearchCompareFn<T> = bool Function(T item1, T item2);
-typedef DropdownSearchBuilder<T> = Widget Function(
+typedef SelectorPlusItemAsString<T> = String Function(T item);
+typedef SelectorPlusFilterFn<T> = bool Function(T item, String filter);
+typedef SelectorPlusCompareFn<T> = bool Function(T item1, T item2);
+typedef SelectorPlusBuilder<T> = Widget Function(
     BuildContext context, T? selectedItem);
-typedef DropdownSearchBuilderMultiSelection<T> = Widget Function(
+typedef SelectorPlusBuilderMultiSelection<T> = Widget Function(
     BuildContext context, List<T> selectedItems);
-typedef DropdownSearchPopupItemBuilder<T> = Widget Function(
+typedef SelectorPlusPopupItemBuilder<T> = Widget Function(
     BuildContext context,
     T item,
     bool isDisabled,
     bool isSelected,
     bool isPinned);
-typedef DropdownSearchPopupItemEnabled<T> = bool Function(T item);
+typedef SelectorPlusPopupItemEnabled<T> = bool Function(T item);
 typedef ErrorBuilder<T> = Widget Function(
     BuildContext context, String searchEntry, dynamic exception);
 typedef EmptyBuilder<T> = Widget Function(
@@ -93,16 +94,16 @@ enum PopupMode { dialog, modalBottomSheet, menu, bottomSheet }
 
 enum Mode { form, /*autoComplete,*/ custom }
 
-class DropdownSearch<T> extends StatefulWidget {
+class SelectorPlus<T> extends StatefulWidget {
   ///selected items
   final List<T> selectedItems;
 
   ///items/data
-  final DropdownSearchOnFind<T>? items;
+  final SelectorPlusOnFind<T>? items;
 
   /// Controls automatic loading and caching across popup openings.
   /// Cached modes always search locally and cannot use infinite scrolling.
-  /// Use [DropdownSearchState.loadItems] to load or refresh explicitly.
+  /// Use [SelectorPlusState.loadItems] to load or refresh explicitly.
   final ItemsLoadMode itemsLoadMode;
 
   /// Tracks recent usage and optionally builds popup shortcuts or auto-selects
@@ -117,17 +118,17 @@ class DropdownSearch<T> extends StatefulWidget {
   final ValueChanged<List<T>>? onChangedMultiSelection;
 
   ///to customize list of items UI
-  final DropdownSearchBuilder<T>? dropdownBuilder;
+  final SelectorPlusBuilder<T>? dropdownBuilder;
 
   ///to customize list of items UI in MultiSelection mode
-  final DropdownSearchBuilderMultiSelection<T>? dropdownBuilderMultiSelection;
+  final SelectorPlusBuilderMultiSelection<T>? dropdownBuilderMultiSelection;
 
   /// scroll props for selected item on the dropdown.
   /// example :
   /// ```dart
   ///   SizedBox(
   ///        height: 50,
-  ///       child: DropdownSearch<int>.multiSelection(
+  ///       child: SelectorPlus<int>.multiSelection(
   ///               items: (f, cs) => [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
   ///               selectedItemsScrollProps: ScrollProps(),
   ///         ),
@@ -136,16 +137,16 @@ class DropdownSearch<T> extends StatefulWidget {
   final ScrollProps? selectedItemsScrollProps;
 
   ///customize the fields the be shown
-  final DropdownSearchItemAsString<T>? itemAsString;
+  final SelectorPlusItemAsString<T>? itemAsString;
 
   ///	custom filter function
-  final DropdownSearchFilterFn<T>? filterFn;
+  final SelectorPlusFilterFn<T>? filterFn;
 
-  ///enable/disable dropdownSearch
+  ///enable/disable selectorPlus
   final bool enabled;
 
   ///function that compares two object with the same type to detected if it's the selected item or not
-  final DropdownSearchCompareFn<T>? compareFn;
+  final SelectorPlusCompareFn<T>? compareFn;
 
   /// Used to configure the auto validation of [FormField] and [Form] widgets.
   final AutovalidateMode? autoValidateMode;
@@ -195,7 +196,7 @@ class DropdownSearch<T> extends StatefulWidget {
 
   final Mode mode;
 
-  DropdownSearch({
+  SelectorPlus({
     super.key,
     T? selectedItem,
     this.mode = Mode.form,
@@ -248,7 +249,7 @@ class DropdownSearch<T> extends StatefulWidget {
         onBeforePopupOpeningMultiSelection = null,
         selectedItemsScrollProps = null;
 
-  const DropdownSearch.multiSelection({
+  const SelectorPlus.multiSelection({
     super.key,
     this.mode = Mode.form,
     this.autoValidateMode = AutovalidateMode.disabled,
@@ -266,7 +267,7 @@ class DropdownSearch<T> extends StatefulWidget {
     ValueChanged<List<T>>? onChanged,
     BeforeChangeMultiSelection<T>? onBeforeChange,
     BeforePopupOpeningMultiSelection<T>? onBeforePopupOpening,
-    DropdownSearchBuilderMultiSelection<T>? dropdownBuilder,
+    SelectorPlusBuilderMultiSelection<T>? dropdownBuilder,
     //form properties
     FormFieldSetter<List<T>>? onSaved,
     FormFieldValidator<List<T>>? validator,
@@ -306,13 +307,13 @@ class DropdownSearch<T> extends StatefulWidget {
   }
 
   @override
-  DropdownSearchState<T> createState() => DropdownSearchState<T>();
+  SelectorPlusState<T> createState() => SelectorPlusState<T>();
 }
 
-class DropdownSearchState<T> extends State<DropdownSearch<T>> {
+class SelectorPlusState<T> extends State<SelectorPlus<T>> {
   final ValueNotifier<List<T>> _selectedItemsNotifier = ValueNotifier([]);
   final ValueNotifier<bool> _isFocused = ValueNotifier(false);
-  final _popupStateKey = GlobalKey<DropdownSearchPopupState<T>>();
+  final _popupStateKey = GlobalKey<SelectorPlusPopupState<T>>();
   late final ItemsLoader<T> _itemsLoader;
   int _smartSelectionRevision = 0;
   int _smartQueryRevision = 0;
@@ -320,7 +321,7 @@ class DropdownSearchState<T> extends State<DropdownSearch<T>> {
   int _lastSourceLoaderRevision = -1;
   int _startupSmartCacheRevision = 0;
   bool _smartAutoAttempted = false;
-  final _source = DropdownSource<T>();
+  final _source = SelectorSource<T>();
   final _suggestedItems = ValueNotifier<List<T>>([]);
   late final ValueNotifier<SmartSelectionPresentation<T>> _smartPresentation;
   StreamSubscription<String?>? _smartSubscription;
@@ -355,9 +356,9 @@ class DropdownSearchState<T> extends State<DropdownSearch<T>> {
         items: [], builder: widget.smartSelectionProps?.listBuilder));
     final tag = widget.smartSelectionProps?.tag;
     if (tag != null) {
-      _startupSmartCacheRevision = DropdownCacheStorage.smartRevision(tag);
+      _startupSmartCacheRevision = SelectorCacheStorage.smartRevision(tag);
     }
-    _smartSubscription = DropdownCacheStorage.smartChanges.listen((tag) {
+    _smartSubscription = SelectorCacheStorage.smartChanges.listen((tag) {
       if (mounted && (tag == null || tag == widget.smartSelectionProps?.tag)) {
         _smartHistoryRevision++;
         _refreshSmartItems();
@@ -428,13 +429,13 @@ class DropdownSearchState<T> extends State<DropdownSearch<T>> {
         canPrune = false;
       }
     }
-    final cacheRevision = DropdownCacheStorage.smartRevision(props.tag);
+    final cacheRevision = SelectorCacheStorage.smartRevision(props.tag);
     bool current() =>
         mounted &&
         query == _smartQueryRevision &&
         sourceRevision == _source.revision &&
         identical(widget.smartSelectionProps, props) &&
-        cacheRevision == DropdownCacheStorage.smartRevision(props.tag);
+        cacheRevision == SelectorCacheStorage.smartRevision(props.tag);
     try {
       final ranked = await SmartSelectionDatabase().ranked(
           tag: props.tag,
@@ -496,7 +497,7 @@ class DropdownSearchState<T> extends State<DropdownSearch<T>> {
       if (mounted &&
           identical(widget.smartSelectionProps, props) &&
           historyRevision == _smartHistoryRevision &&
-          cacheRevision == DropdownCacheStorage.smartRevision(props.tag) &&
+          cacheRevision == SelectorCacheStorage.smartRevision(props.tag) &&
           revision == _smartSelectionRevision &&
           getSelectedItems.isEmpty &&
           widget.smartSelectionProps?.autoSelect == true &&
@@ -534,7 +535,7 @@ class DropdownSearchState<T> extends State<DropdownSearch<T>> {
   }
 
   @override
-  void didUpdateWidget(DropdownSearch<T> oldWidget) {
+  void didUpdateWidget(SelectorPlus<T> oldWidget) {
     if (!identical(oldWidget.smartSelectionProps, widget.smartSelectionProps) ||
         !listEquals(oldWidget.selectedItems, widget.selectedItems)) {
       _smartSelectionRevision++;
@@ -1050,7 +1051,7 @@ class DropdownSearchState<T> extends State<DropdownSearch<T>> {
       suggestedItems: _suggestedItems,
       isEnabled: () => mounted && widget.enabled,
       canSelect: (item) => mounted && widget.enabled && !_isDisabled(item),
-      child: DropdownSearchPopup<T>(
+      child: SelectorPlusPopup<T>(
         key: _popupStateKey,
         popupProps: widget.popupProps,
         itemAsString: widget.itemAsString,
@@ -1184,7 +1185,7 @@ class DropdownSearchState<T> extends State<DropdownSearch<T>> {
   ///value PROGRAMMATICALLY, Otherwise you can use [_handleOnChangeSelectedItems]
   ///for multiSelection mode you can use [changeSelectedItems]
   void changeSelectedItem(T? selectedItem) =>
-      _handleOnChangeSelectedItems(DropdownSearch._itemToList(selectedItem));
+      _handleOnChangeSelectedItems(SelectorPlus._itemToList(selectedItem));
 
   ///Change selected Value; this function is public USED to change the selected
   ///value PROGRAMMATICALLY, Otherwise you can use [_handleOnChangeSelectedItems]
@@ -1241,29 +1242,24 @@ class DropdownSearchState<T> extends State<DropdownSearch<T>> {
 
   ///validate selected items programmatically passed in param [itemsToValidate]
   void popupValidate(List<T> itemsToValidate) {
-    closeDropDownSearch();
+    closeSelectorPlus();
     changeSelectedItems(itemsToValidate);
   }
 
-  ///Public Function that return then UI based on searchMode
-  ///[data] selected item to be passed to the UI
-  ///If we close the popup , or maybe we just selected
-  ///another widget we should clear the focus
-  ///THIS USED FOR OPEN DROPDOWN_SEARCH PROGRAMMATICALLY,
-  ///otherwise you can you [_selectSearchMode]
-  void openDropDownSearch() => _selectSearchMode();
+  /// Opens the selector popup programmatically.
+  void openSelectorPlus() => _selectSearchMode();
 
-  /// Opens the dropdown search if no value is selected
-  void maybeOpenDropDownSearch() {
+  /// Opens the selector popup if a value is selected.
+  void maybeOpenSelectorPlus() {
     if (getSelectedItem == null) return;
-    openDropDownSearch();
+    openSelectorPlus();
   }
 
   ///return the state of the popup
-  DropdownSearchPopupState<T>? get getPopupState => _popupStateKey.currentState;
+  SelectorPlusPopupState<T>? get getPopupState => _popupStateKey.currentState;
 
-  ///close dropdownSearch popup if it's open
-  void closeDropDownSearch() => _popupStateKey.currentState?.closePopup();
+  ///close selector popup if it's open
+  void closeSelectorPlus() => _popupStateKey.currentState?.closePopup();
 
   ///returns true if all popup's items are selected; other wise False
   bool get popupIsAllItemSelected =>

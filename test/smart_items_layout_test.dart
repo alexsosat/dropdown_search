@@ -1,9 +1,9 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:dropdown_search/dropdown_search.dart';
-import 'package:dropdown_search/src/data/data_sources/pinned_items_database.dart';
-import 'package:dropdown_search/src/data/data_sources/smart_selection_database.dart';
+import 'package:selector_plus/selector_plus.dart';
+import 'package:selector_plus/src/data/data_sources/pinned_items_database.dart';
+import 'package:selector_plus/src/data/data_sources/smart_selection_database.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -46,16 +46,16 @@ SmartSelectionProps<int> _props(
     );
 
 Future<void> _mount(
-    WidgetTester tester, GlobalKey<DropdownSearchState<int>> key,
+    WidgetTester tester, GlobalKey<SelectorPlusState<int>> key,
     {SmartSelectionProps<int>? props,
-    DropdownSearchOnFind<int>? items,
+    SelectorPlusOnFind<int>? items,
     PopupProps<int>? popupProps,
     ItemsLoadMode mode = ItemsLoadMode.manual,
     BeforeChange<int>? veto,
     int? selected}) async {
   await tester.pumpWidget(MaterialApp(
       home: Scaffold(
-          body: DropdownSearch<int>(
+          body: SelectorPlus<int>(
     key: key,
     items: items ?? (_, __) => [1, 2, 3, 4, 5, 6],
     itemsLoadMode: mode,
@@ -70,8 +70,8 @@ Future<void> _mount(
 }
 
 Future<void> _open(
-    WidgetTester tester, GlobalKey<DropdownSearchState<int>> key) async {
-  key.currentState!.openDropDownSearch();
+    WidgetTester tester, GlobalKey<SelectorPlusState<int>> key) async {
+  key.currentState!.openSelectorPlus();
   await tester.pumpAndSettle();
 }
 
@@ -92,7 +92,7 @@ void main() {
   setUp(() async {
     backend.failReads = false;
     backend.failWrites = false;
-    await DropdownSearchCache.clearAll();
+    await SelectorPlusCache.clearAll();
   });
 
   testWidgets('default-off tracking builds three ranked, immutable popup items',
@@ -101,7 +101,7 @@ void main() {
     await _click(2, count: 3);
     await _click(3, count: 2);
     await _click(4);
-    final key = GlobalKey<DropdownSearchState<int>>();
+    final key = GlobalKey<SelectorPlusState<int>>();
     List<int> latest = [];
     await _mount(tester, key,
         props: _props(capture: (items) => latest = items));
@@ -122,7 +122,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('smart-2')));
     await tester.pumpAndSettle();
     expect(key.currentState!.getSelectedItem, 2);
-    expect(find.byType(DropdownSearchPopup<int>), findsNothing);
+    expect(find.byType(SelectorPlusPopup<int>), findsNothing);
     final records = (await _stored())['2'] as List;
     expect(records.fold<int>(0, (n, row) => n + row['count'] as int), 4);
   });
@@ -134,7 +134,7 @@ void main() {
     await _click(3, at: date);
     await _click(2, at: date);
     List<int> latest = [];
-    final key = GlobalKey<DropdownSearchState<int>>();
+    final key = GlobalKey<SelectorPlusState<int>>();
     await _mount(tester, key,
         props: _props(autoSelect: true, capture: (v) => latest = v));
     await key.currentState!.loadItems();
@@ -152,7 +152,7 @@ void main() {
     await _click(4, count: 2);
     await _click(5);
     List<int> latest = [];
-    final key = GlobalKey<DropdownSearchState<int>>();
+    final key = GlobalKey<SelectorPlusState<int>>();
     await _mount(tester, key,
         selected: 3,
         props: _props(capture: (v) => latest = v),
@@ -173,7 +173,7 @@ void main() {
     await _click(99);
     final search = TextEditingController(text: '1');
     addTearDown(search.dispose);
-    final key = GlobalKey<DropdownSearchState<int>>();
+    final key = GlobalKey<SelectorPlusState<int>>();
     List<int> latest = [];
     await _mount(tester, key,
         mode: ItemsLoadMode.onOpen,
@@ -199,7 +199,7 @@ void main() {
     await _click(1);
     await _click(99);
     final secondPage = Completer<List<int>>();
-    final key = GlobalKey<DropdownSearchState<int>>();
+    final key = GlobalKey<SelectorPlusState<int>>();
     List<int> latest = [];
     await _mount(tester, key,
         mode: ItemsLoadMode.onOpen,
@@ -213,7 +213,7 @@ void main() {
       if (load.skip == 2) return secondPage.future;
       return <int>[];
     });
-    key.currentState!.openDropDownSearch();
+    key.currentState!.openSelectorPlus();
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
     await tester.pump(const Duration(milliseconds: 100));
@@ -227,7 +227,7 @@ void main() {
     expect((await _stored()).keys, isNot(contains('99')));
     expect(tester.widget<ListTile>(find.widgetWithText(ListTile, '4')).trailing,
         isNull);
-    key.currentState!.closeDropDownSearch();
+    key.currentState!.closeSelectorPlus();
     await tester.pumpAndSettle();
   });
 
@@ -235,7 +235,7 @@ void main() {
       'failed loads preserve history and a complete empty list removes it',
       (tester) async {
     await _click(2);
-    final key = GlobalKey<DropdownSearchState<int>>();
+    final key = GlobalKey<SelectorPlusState<int>>();
     var fail = true;
     await _mount(tester, key, items: (_, __) {
       if (fail) throw StateError('Unavailable');
@@ -255,7 +255,7 @@ void main() {
         (tester) async {
       await _click(2);
       var requests = 0;
-      final key = GlobalKey<DropdownSearchState<int>>();
+      final key = GlobalKey<SelectorPlusState<int>>();
       await _mount(tester, key,
           mode: mode,
           props: _props(autoSelect: true),
@@ -272,10 +272,10 @@ void main() {
       expect(
           tester.widget<ListTile>(find.widgetWithText(ListTile, '2')).selected,
           isTrue);
-      expect(find.byType(DropdownSearchPopup<int>), findsOneWidget);
+      expect(find.byType(SelectorPlusPopup<int>), findsOneWidget);
       final records = (await _stored())['2'] as List;
       expect(records.fold<int>(0, (n, row) => n + row['count'] as int), 1);
-      key.currentState!.closeDropDownSearch();
+      key.currentState!.closeSelectorPlus();
       await tester.pumpAndSettle();
     });
   }
@@ -283,7 +283,7 @@ void main() {
   testWidgets('smart shortcuts honor vetoes and still record the user tap',
       (tester) async {
     await _click(2);
-    final key = GlobalKey<DropdownSearchState<int>>();
+    final key = GlobalKey<SelectorPlusState<int>>();
     await _mount(tester, key, veto: (_, __) async => false);
     await key.currentState!.loadItems();
     await _open(tester, key);
@@ -297,13 +297,13 @@ void main() {
   testWidgets('shared-tag builders refresh after external writes and clearing',
       (tester) async {
     await _click(1);
-    final a = GlobalKey<DropdownSearchState<int>>();
-    final b = GlobalKey<DropdownSearchState<int>>();
+    final a = GlobalKey<SelectorPlusState<int>>();
+    final b = GlobalKey<SelectorPlusState<int>>();
     await tester.pumpWidget(MaterialApp(
         home: Scaffold(
             body: Column(children: [
       for (final key in [a, b])
-        DropdownSearch<int>(
+        SelectorPlus<int>(
             key: key,
             items: (_, __) => [1, 2],
             itemsLoadMode: ItemsLoadMode.manual,
@@ -314,23 +314,23 @@ void main() {
     await b.currentState!.loadItems();
     await _open(tester, a);
     expect(find.byKey(const ValueKey('a-1')), findsOneWidget);
-    a.currentState!.closeDropDownSearch();
+    a.currentState!.closeSelectorPlus();
     await tester.pumpAndSettle();
     await _click(2, count: 3);
     await _open(tester, b);
     final chips =
         tester.widget<Wrap>(find.byKey(const ValueKey('b-list'))).children;
     expect(chips.first.key, const ValueKey('b-2'));
-    await DropdownSearchCache.clearSmartSelection(tag: _tag);
+    await SelectorPlusCache.clearSmartSelection(tag: _tag);
     await tester.pumpAndSettle();
     expect(tester.widget<Wrap>(find.byKey(const ValueKey('b-list'))).children,
         isEmpty);
-    b.currentState!.closeDropDownSearch();
+    b.currentState!.closeSelectorPlus();
     await tester.pumpAndSettle();
     await _open(tester, a);
     expect(tester.widget<Wrap>(find.byKey(const ValueKey('a-list'))).children,
         isEmpty);
-    a.currentState!.closeDropDownSearch();
+    a.currentState!.closeSelectorPlus();
     await tester.pumpAndSettle();
   });
 
@@ -339,7 +339,7 @@ void main() {
     await _click(1);
     await _click(2, count: 2);
     var data = [1];
-    final key = GlobalKey<DropdownSearchState<int>>();
+    final key = GlobalKey<SelectorPlusState<int>>();
     await _mount(tester, key, items: (_, __) => List.of(data));
     final gate = Completer<void>();
     backend.readGate = gate;
@@ -369,7 +369,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(key.currentState!.getSelectedItem, isNull);
     expect((await _stored()).keys, isNot(contains('2')));
-    key.currentState!.closeDropDownSearch();
+    key.currentState!.closeSelectorPlus();
     await tester.pumpAndSettle();
   });
 
@@ -377,11 +377,11 @@ void main() {
       'newly enabled shortcuts use current eligibility in an open popup',
       (tester) async {
     await _click(2);
-    final key = GlobalKey<DropdownSearchState<int>>();
+    final key = GlobalKey<SelectorPlusState<int>>();
     final props = _props();
     Widget view(bool disabled) => MaterialApp(
         home: Scaffold(
-            body: DropdownSearch<int>(
+            body: SelectorPlus<int>(
                 key: key,
                 items: (_, __) => [1, 2],
                 itemsLoadMode: ItemsLoadMode.manual,
@@ -402,7 +402,7 @@ void main() {
   testWidgets('a nonzero initial page offset cannot prove full membership',
       (tester) async {
     await _click(1);
-    final key = GlobalKey<DropdownSearchState<int>>();
+    final key = GlobalKey<SelectorPlusState<int>>();
     await _mount(tester, key,
         mode: ItemsLoadMode.onOpen,
         popupProps: const PopupProps.dialog(
@@ -419,7 +419,7 @@ void main() {
       'disabling auto-select cancels pending approval but retains shortcuts',
       (tester) async {
     await _click(2);
-    final key = GlobalKey<DropdownSearchState<int>>();
+    final key = GlobalKey<SelectorPlusState<int>>();
     final decision = Completer<bool?>();
     var asked = false;
     await _mount(tester, key, props: _props(autoSelect: true), veto: (_, __) {
@@ -435,7 +435,7 @@ void main() {
     expect(key.currentState!.getSelectedItem, isNull);
     await _open(tester, key);
     expect(find.byKey(const ValueKey('smart-2')), findsOneWidget);
-    key.currentState!.closeDropDownSearch();
+    key.currentState!.closeSelectorPlus();
     await tester.pumpAndSettle();
   });
 
@@ -444,7 +444,7 @@ void main() {
     await _click(1);
     await _click(2,
         count: 2, at: DateTime.now().subtract(const Duration(days: 8)));
-    final key = GlobalKey<DropdownSearchState<int>>();
+    final key = GlobalKey<SelectorPlusState<int>>();
     await _mount(tester, key);
     await key.currentState!.loadItems();
     await _open(tester, key);
@@ -469,18 +469,18 @@ void main() {
         props: changed('another-tag', const Duration(days: 7)));
     expect(find.byKey(const ValueKey('smart-3')), findsOneWidget);
     expect(find.byKey(const ValueKey('smart-1')), findsNothing);
-    key.currentState!.closeDropDownSearch();
+    key.currentState!.closeSelectorPlus();
     await tester.pumpAndSettle();
   });
 
   testWidgets('disabled dropdowns cannot select through a smart callback',
       (tester) async {
     await _click(2);
-    final key = GlobalKey<DropdownSearchState<int>>();
+    final key = GlobalKey<SelectorPlusState<int>>();
     final props = _props();
     Widget view(bool enabled) => MaterialApp(
         home: Scaffold(
-            body: DropdownSearch<int>(
+            body: SelectorPlus<int>(
                 key: key,
                 items: (_, __) => [1, 2],
                 itemsLoadMode: ItemsLoadMode.manual,
@@ -500,13 +500,13 @@ void main() {
     expect(key.currentState!.getSelectedItem, isNull);
     final records = (await _stored())['2'] as List;
     expect(records.fold<int>(0, (n, row) => n + row['count'] as int), 1);
-    key.currentState!.closeDropDownSearch();
+    key.currentState!.closeSelectorPlus();
     await tester.pumpAndSettle();
   });
 
   testWidgets('suggestions render below validation errors and custom fields',
       (tester) async {
-    final key = GlobalKey<DropdownSearchState<int>>();
+    final key = GlobalKey<SelectorPlusState<int>>();
     final popup = PopupProps<int>.dialog(
         suggestedItemProps: SuggestedItemProps(
             showSuggestedItems: true,
@@ -515,7 +515,7 @@ void main() {
                 Text('suggestion:$item')));
     await tester.pumpWidget(MaterialApp(
         home: Scaffold(
-            body: DropdownSearch<int>(
+            body: SelectorPlus<int>(
                 key: key,
                 items: (_, __) => [1],
                 itemsLoadMode: ItemsLoadMode.manual,
@@ -531,7 +531,7 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pumpWidget(MaterialApp(
         home: Scaffold(
-            body: DropdownSearch<int>(
+            body: SelectorPlus<int>(
                 key: key,
                 items: (_, __) => [1],
                 itemsLoadMode: ItemsLoadMode.manual,
@@ -547,16 +547,16 @@ void main() {
     await tester.tap(find.text('suggestion:1'));
     await tester.pumpAndSettle();
     expect(key.currentState!.getSelectedItem, 1);
-    expect(find.byType(DropdownSearchPopup<int>), findsNothing);
+    expect(find.byType(SelectorPlusPopup<int>), findsNothing);
   });
 
   testWidgets('empty and failed loads preserve independent suggestions',
       (tester) async {
-    final key = GlobalKey<DropdownSearchState<int>>();
+    final key = GlobalKey<SelectorPlusState<int>>();
     var fail = false;
     await tester.pumpWidget(MaterialApp(
         home: Scaffold(
-            body: DropdownSearch<int>(
+            body: SelectorPlus<int>(
       key: key,
       itemsLoadMode: ItemsLoadMode.manual,
       items: (_, __) {
@@ -584,11 +584,11 @@ void main() {
     testWidgets('independent suggestions render immediately with $mode',
         (tester) async {
       var requests = 0;
-      final key = GlobalKey<DropdownSearchState<int>>();
+      final key = GlobalKey<SelectorPlusState<int>>();
       var suggestions = <int>[9, 10];
       Widget view({bool show = true, bool enabled = true}) => MaterialApp(
             home: Scaffold(
-                body: DropdownSearch<int>(
+                body: SelectorPlus<int>(
               key: key,
               enabled: enabled,
               itemsLoadMode: mode,
@@ -637,7 +637,7 @@ void main() {
   for (final multi in [false, true]) {
     testWidgets('field suggestions select directly with multi=$multi',
         (tester) async {
-      final key = GlobalKey<DropdownSearchState<int>>();
+      final key = GlobalKey<SelectorPlusState<int>>();
       final popup = PopupPropsMultiSelection<int>.dialog(
           suggestedItemProps: SuggestedItemProps(
               showSuggestedItems: true,
@@ -647,12 +647,12 @@ void main() {
       await tester.pumpWidget(MaterialApp(
           home: Scaffold(
               body: multi
-                  ? DropdownSearch<int>.multiSelection(
+                  ? SelectorPlus<int>.multiSelection(
                       key: key,
                       items: (_, __) => [1, 2],
                       itemsLoadMode: ItemsLoadMode.manual,
                       popupProps: popup)
-                  : DropdownSearch<int>(
+                  : SelectorPlus<int>(
                       key: key,
                       items: (_, __) => [1, 2],
                       itemsLoadMode: ItemsLoadMode.manual,
@@ -669,7 +669,7 @@ void main() {
       await tester.tap(find.text('suggestion:1:false'));
       await tester.pumpAndSettle();
       expect(key.currentState!.getSelectedItems, [1]);
-      expect(find.byType(DropdownSearchPopup<int>), findsNothing);
+      expect(find.byType(SelectorPlusPopup<int>), findsNothing);
       expect(key.currentState!.popupGetSuggestedItems, [1, 2]);
       if (multi) {
         await tester.tap(find.text('suggestion:1:true'));

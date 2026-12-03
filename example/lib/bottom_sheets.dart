@@ -1,4 +1,4 @@
-import 'package:dropdown_search/dropdown_search.dart';
+import 'package:selector_plus/selector_plus.dart';
 import 'package:material_ui/material_ui.dart';
 import 'main.dart';
 import 'dialogs.dart';
@@ -13,10 +13,10 @@ class BottomSheetExamplesPage extends StatefulWidget {
 
 class _BottomSheetExamplesPageState extends State<BottomSheetExamplesPage> {
   final _formKey = GlobalKey<FormState>();
-  final _dropDownCustomBGKey = GlobalKey<DropdownSearchState<String>>();
+  final _dropDownCustomBGKey = GlobalKey<SelectorPlusState<String>>();
   final _userEditTextController = TextEditingController(text: 'Mrs');
   final _dropdownMultiLevelKey =
-      GlobalKey<DropdownSearchState<MultiLevelString>>();
+      GlobalKey<SelectorPlusState<MultiLevelString>>();
   final List<MultiLevelString> myMultiLevelItems = [
     MultiLevelString(level1: "1"),
     MultiLevelString(level1: "2"),
@@ -34,18 +34,18 @@ class _BottomSheetExamplesPageState extends State<BottomSheetExamplesPage> {
     MultiLevelString(level1: "6"),
   ];
 
-  late GlobalKey<DropdownSearchState<UserModel>> _dropdownSearchKey;
+  late GlobalKey<SelectorPlusState<UserModel>> _dropdownSearchKey;
 
   @override
   void initState() {
     super.initState();
-    _dropdownSearchKey = GlobalKey<DropdownSearchState<UserModel>>();
+    _dropdownSearchKey = GlobalKey<SelectorPlusState<UserModel>>();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text("DropdownSearch BottomSheet Demo")),
+      appBar: AppBar(title: Text("SelectorPlus BottomSheet Demo")),
       body: Padding(
         padding: const EdgeInsets.all(25),
         child: Form(
@@ -60,7 +60,7 @@ class _BottomSheetExamplesPageState extends State<BottomSheetExamplesPage> {
               Row(
                 children: [
                   Expanded(
-                    child: DropdownSearch<int>(
+                    child: SelectorPlus<int>(
                       items: (f, cs) => List.generate(30, (i) => i + 1),
                       decoratorProps: DropDownDecoratorProps(
                         decoration: InputDecoration(
@@ -96,7 +96,7 @@ class _BottomSheetExamplesPageState extends State<BottomSheetExamplesPage> {
                   ),
                   Padding(padding: EdgeInsets.all(4)),
                   Expanded(
-                    child: DropdownSearch<int>(
+                    child: SelectorPlus<int>(
                       items: (f, cs) => [1, 2, 3, 4, 5, 6, 7],
                       decoratorProps: DropDownDecoratorProps(
                         decoration: InputDecoration(
@@ -120,7 +120,7 @@ class _BottomSheetExamplesPageState extends State<BottomSheetExamplesPage> {
               Row(
                 children: [
                   Expanded(
-                    child: DropdownSearch<UserModel>(
+                    child: SelectorPlus<UserModel>(
                       key: _dropdownSearchKey,
                       items: (filter, t) => getData(filter),
                       compareFn: (i, s) => i.isEqual(s),
@@ -140,7 +140,7 @@ class _BottomSheetExamplesPageState extends State<BottomSheetExamplesPage> {
                   ),
                   Padding(padding: EdgeInsets.all(4)),
                   Expanded(
-                    child: DropdownSearch<UserModel>.multiSelection(
+                    child: SelectorPlus<UserModel>.multiSelection(
                       items: (filter, s) => getData(filter),
                       compareFn: (i, s) => i.isEqual(s),
                       clickProps: ClickProps(
@@ -187,7 +187,7 @@ class _BottomSheetExamplesPageState extends State<BottomSheetExamplesPage> {
               Padding(padding: EdgeInsets.all(16)),
               Text("[custom popup background examples]"),
               Divider(),
-              DropdownSearch<String>.multiSelection(
+              SelectorPlus<String>.multiSelection(
                 key: _dropDownCustomBGKey,
                 items: (f, cs) => List.generate(30, (index) => "$index"),
                 popupProps: PopupPropsMultiSelection.bottomSheet(
@@ -207,7 +207,7 @@ class _BottomSheetExamplesPageState extends State<BottomSheetExamplesPage> {
                                 onPressed: () {
                                   // How should I unselect all items in the list?
                                   _dropDownCustomBGKey.currentState
-                                      ?.closeDropDownSearch();
+                                      ?.closeSelectorPlus();
                                 },
                                 child: const Text('Cancel'),
                               ),
@@ -245,12 +245,12 @@ class _BottomSheetExamplesPageState extends State<BottomSheetExamplesPage> {
 
               ///**********************************************[dropdownBuilder examples]********************************///
               Padding(padding: EdgeInsets.all(16)),
-              Text("[DropDownSearch builder examples]"),
+              Text("[SelectorPlus builder examples]"),
               Divider(),
               Row(
                 children: [
                   Expanded(
-                    child: DropdownSearch<UserModel>.multiSelection(
+                    child: SelectorPlus<UserModel>.multiSelection(
                       items: (filter, t) => getData(filter),
                       suffixProps: DropdownSuffixProps(
                           clearButtonProps: ClearButtonProps(isVisible: true)),
@@ -283,7 +283,7 @@ class _BottomSheetExamplesPageState extends State<BottomSheetExamplesPage> {
                   ),
                   Padding(padding: EdgeInsets.all(4)),
                   Expanded(
-                    child: DropdownSearch<UserModel>(
+                    child: SelectorPlus<UserModel>(
                       items: (filter, t) => getData(filter),
                       popupProps: PopupPropsMultiSelection.bottomSheet(
                         showSelectedItems: true,
@@ -308,7 +308,7 @@ class _BottomSheetExamplesPageState extends State<BottomSheetExamplesPage> {
               Padding(padding: EdgeInsets.all(16)),
               Text("[multiLevel items example]"),
               Divider(),
-              DropdownSearch<MultiLevelString>(
+              SelectorPlus<MultiLevelString>(
                 key: _dropdownMultiLevelKey,
                 items: (f, cs) => myMultiLevelItems,
                 compareFn: (i1, i2) => i1.level1 == i2.level1,

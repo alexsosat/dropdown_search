@@ -3,7 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'properties/smart_selection_props.dart';
 
 /// Original, unfiltered data shared by the field and its short-lived popup.
-class DropdownSource<T> extends ChangeNotifier {
+class SelectorSource<T> extends ChangeNotifier {
   List<T> items = const [];
   bool complete = false;
   bool completePrefix = false;

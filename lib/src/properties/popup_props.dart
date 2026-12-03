@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../dropdown_search.dart';
+import '../../selector_plus.dart';
 
 class PopupProps<T> {
   /// popup title
@@ -10,7 +10,7 @@ class PopupProps<T> {
   final bool showSearchBox;
 
   /// custom UI for the item
-  final DropdownSearchPopupItemBuilder<T>? itemBuilder;
+  final SelectorPlusPopupItemBuilder<T>? itemBuilder;
 
   /// object that passes all props to search field
   final TextFieldProps searchFieldProps;
@@ -40,7 +40,7 @@ class PopupProps<T> {
 
   ///defines if an item of the popup is enabled or not, if the item is disabled,
   ///it cannot be clicked
-  final DropdownSearchPopupItemEnabled<T>? disabledItemFn;
+  final SelectorPlusPopupItemEnabled<T>? disabledItemFn;
 
   ///popup mode
   final PopupMode mode;
@@ -274,7 +274,7 @@ class PopupPropsMultiSelection<T> extends PopupProps<T> {
   final OnItemRemoved<T>? onItemRemoved;
 
   ///widget used to show checked items in multiSelection mode
-  final DropdownSearchPopupItemBuilder<T>? checkBoxBuilder;
+  final SelectorPlusPopupItemBuilder<T>? checkBoxBuilder;
 
   ///widget used to validate items in multiSelection mode
   final ValidationMultiSelectionBuilder<T>? validationBuilder;

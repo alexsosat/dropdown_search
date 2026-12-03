@@ -1,6 +1,6 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'dropdown_cache_storage.dart';
+import 'selector_cache_storage.dart';
 
 /// Stores multiple pinned-items lists (as `List<String>`) keyed by a user tag.
 ///
@@ -34,7 +34,7 @@ class PinnedItemsDatabase {
 
   Future<void> _mutate(
       Future<void> Function(SharedPreferencesWithCache prefs) operation) {
-    return DropdownCacheStorage.run(() async {
+    return SelectorCacheStorage.run(() async {
       await init();
       await operation(_prefs!);
     });
@@ -105,7 +105,7 @@ class PinnedItemsDatabase {
       });
 
   /// Returns all tags that have been saved via [save].
-  Future<Set<String>> getTags() => DropdownCacheStorage.run(() async {
+  Future<Set<String>> getTags() => SelectorCacheStorage.run(() async {
         await init();
         return (_prefs!.getStringList(_tagsKey) ?? const <String>[]).toSet();
       });

@@ -1,4 +1,4 @@
-import 'package:dropdown_search/dropdown_search.dart';
+import 'package:selector_plus/selector_plus.dart';
 import 'package:material_ui/material_ui.dart';
 
 class LoadingMethodsExamplePage extends StatelessWidget {
@@ -76,7 +76,7 @@ class _LoadingModeCard extends StatefulWidget {
 
 class _LoadingModeCardState extends State<_LoadingModeCard> {
   static const _cities = ['London', 'Paris', 'Tokyo', 'Sydney', 'New York'];
-  final _dropdownKey = GlobalKey<DropdownSearchState<String>>();
+  final _dropdownKey = GlobalKey<SelectorPlusState<String>>();
   int _requests = 0;
   int _activeRequests = 0;
   bool get _loading => _activeRequests > 0;
@@ -130,7 +130,7 @@ class _LoadingModeCardState extends State<_LoadingModeCard> {
               const SizedBox(height: 8),
               Text(widget.description),
               const SizedBox(height: 16),
-              DropdownSearch<String>(
+              SelectorPlus<String>(
                 key: _dropdownKey,
                 itemsLoadMode: widget.mode,
                 items: _fetchItems,

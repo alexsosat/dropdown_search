@@ -1,4 +1,4 @@
-import 'package:dropdown_search/dropdown_search.dart';
+import 'package:selector_plus/selector_plus.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'main.dart';
@@ -15,7 +15,7 @@ class _MenuExamplesPageState extends State<MenuExamplesPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text("DropdownSearch Menu Demo")),
+      appBar: AppBar(title: Text("SelectorPlus Menu Demo")),
       body: Padding(
         padding: const EdgeInsets.all(25),
         child: Form(
@@ -30,7 +30,7 @@ class _MenuExamplesPageState extends State<MenuExamplesPage> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  DropdownSearch<String>.multiSelection(
+                  SelectorPlus<String>.multiSelection(
                     mode: Mode.custom,
                     items: (f, cs) => [
                       "Monday",
@@ -47,7 +47,7 @@ class _MenuExamplesPageState extends State<MenuExamplesPage> {
                     dropdownBuilder: (ctx, selectedItem) =>
                         Icon(Icons.calendar_month_outlined, size: 54),
                   ),
-                  DropdownSearch<(String, Color)>(
+                  SelectorPlus<(String, Color)>(
                     clickProps:
                         ClickProps(borderRadius: BorderRadius.circular(20)),
                     mode: Mode.custom,
@@ -72,7 +72,7 @@ class _MenuExamplesPageState extends State<MenuExamplesPage> {
                     dropdownBuilder: (ctx, selectedItem) =>
                         Icon(Icons.face, color: selectedItem?.$2, size: 54),
                   ),
-                  DropdownSearch<String>(
+                  SelectorPlus<String>(
                     mode: Mode.custom,
                     items: (f, cs) => [
                       'Facebook',
@@ -128,7 +128,7 @@ class _MenuExamplesPageState extends State<MenuExamplesPage> {
               Row(
                 children: [
                   Expanded(
-                    child: DropdownSearch<int>(
+                    child: SelectorPlus<int>(
                       items: (f, cs) =>
                           [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
                     ),
@@ -137,7 +137,7 @@ class _MenuExamplesPageState extends State<MenuExamplesPage> {
                   Expanded(
                     child: SizedBox(
                       height: 50,
-                      child: DropdownSearch<int>.multiSelection(
+                      child: SelectorPlus<int>.multiSelection(
                         items: (f, cs) => List.generate(50, (i) => i),
                         selectedItemsScrollProps:
                             ScrollProps(scrollDirection: Axis.horizontal),
@@ -152,7 +152,7 @@ class _MenuExamplesPageState extends State<MenuExamplesPage> {
               Row(
                 children: [
                   Expanded(
-                    child: DropdownSearch<UserModel>(
+                    child: SelectorPlus<UserModel>(
                       items: (f, cs) => getData(f),
                       suffixProps: DropdownSuffixProps(
                           clearButtonProps: ClearButtonProps(isVisible: true)),
@@ -208,7 +208,7 @@ class _MenuExamplesPageState extends State<MenuExamplesPage> {
                   children: [
                     Text("Example for customized menu"),
                     Padding(padding: EdgeInsets.all(8)),
-                    DropdownSearch<(IconData, String)>(
+                    SelectorPlus<(IconData, String)>(
                       selectedItem: (Icons.person, 'Your Profile'),
                       compareFn: (item1, item2) => item1.$1 == item2.$1,
                       items: (f, cs) => [
@@ -299,7 +299,7 @@ class _MenuExamplesPageState extends State<MenuExamplesPage> {
                       ),
                     ),
                     Padding(padding: EdgeInsets.only(top: 32)),
-                    DropdownSearch<String>(
+                    SelectorPlus<String>(
                       items: (filter, infiniteScrollProps) =>
                           ['Item 1', 'Item 2', 'Item 3'],
                       suffixProps: DropdownSuffixProps(
@@ -356,7 +356,7 @@ class _MenuExamplesPageState extends State<MenuExamplesPage> {
                       ),
                     ),
                     Padding(padding: EdgeInsets.only(top: 32)),
-                    DropdownSearch<String>(
+                    SelectorPlus<String>(
                       items: (filter, loadProps) =>
                           ["Item 1", "Item 2", "Item 3", "Item 4"],
                       decoratorProps: DropDownDecoratorProps(
@@ -370,7 +370,7 @@ class _MenuExamplesPageState extends State<MenuExamplesPage> {
                       ),
                     ),
                     Padding(padding: EdgeInsets.symmetric(vertical: 8)),
-                    DropdownSearch<String>(
+                    SelectorPlus<String>(
                       decoratorProps: DropDownDecoratorProps(
                         decoration: InputDecoration(
                             labelText: 'Bottom Center Menu',
@@ -384,7 +384,7 @@ class _MenuExamplesPageState extends State<MenuExamplesPage> {
                       ),
                     ),
                     Padding(padding: EdgeInsets.symmetric(vertical: 8)),
-                    DropdownSearch<String>(
+                    SelectorPlus<String>(
                       decoratorProps: DropDownDecoratorProps(
                         decoration: InputDecoration(
                             labelText: 'Top Right Menu',
@@ -408,7 +408,7 @@ class _MenuExamplesPageState extends State<MenuExamplesPage> {
               Row(
                 children: [
                   Expanded(
-                    child: DropdownSearch<int>(
+                    child: SelectorPlus<int>(
                       items: (f, cs) => [1, 2, 3, 4, 5, 6, 7],
                       autoValidateMode: AutovalidateMode.onUserInteraction,
                       validator: (int? i) {
@@ -425,7 +425,7 @@ class _MenuExamplesPageState extends State<MenuExamplesPage> {
                   ),
                   Padding(padding: EdgeInsets.all(4)),
                   Expanded(
-                    child: DropdownSearch<int>.multiSelection(
+                    child: SelectorPlus<int>.multiSelection(
                       items: (f, cs) => [1, 2, 3, 4, 5, 6, 7],
                       validator: (List<int>? items) {
                         if (items == null || items.isEmpty) {

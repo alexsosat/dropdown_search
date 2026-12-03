@@ -1,9 +1,9 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:dropdown_search/dropdown_search.dart';
-import 'package:dropdown_search/src/data/data_sources/pinned_items_database.dart';
-import 'package:dropdown_search/src/data/data_sources/smart_selection_database.dart';
+import 'package:selector_plus/selector_plus.dart';
+import 'package:selector_plus/src/data/data_sources/pinned_items_database.dart';
+import 'package:selector_plus/src/data/data_sources/smart_selection_database.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -43,18 +43,18 @@ Future<Map<String, int>> _counts() async {
 
 Future<void> _mount(
   WidgetTester tester,
-  GlobalKey<DropdownSearchState<int>> key, {
+  GlobalKey<SelectorPlusState<int>> key, {
   SmartSelectionProps<int>? smartProps,
   int? selected,
   ValueChanged<int?>? onChanged,
   BeforeChange<int>? beforeChange,
   PopupProps<int>? popupProps,
-  DropdownSearchOnFind<int>? items,
+  SelectorPlusOnFind<int>? items,
   ItemsLoadMode loadMode = ItemsLoadMode.onOpen,
 }) async {
   await tester.pumpWidget(MaterialApp(
     home: Scaffold(
-      body: DropdownSearch<int>(
+      body: SelectorPlus<int>(
         key: key,
         selectedItem: selected,
         smartSelectionProps: smartProps ?? _props(),
@@ -74,8 +74,8 @@ Future<void> _mount(
 }
 
 Future<void> _tapItem(WidgetTester tester,
-    GlobalKey<DropdownSearchState<int>> key, int item) async {
-  key.currentState!.openDropDownSearch();
+    GlobalKey<SelectorPlusState<int>> key, int item) async {
+  key.currentState!.openSelectorPlus();
   await tester.pumpAndSettle();
   await tester.tap(find.widgetWithText(ListTile, '$item'));
   await tester.pumpAndSettle();
@@ -94,7 +94,7 @@ void main() {
     backend.failWrites = false;
     backend.readGate = null;
     backend.readStarted = null;
-    await DropdownSearchCache.clearAll();
+    await SelectorPlusCache.clearAll();
   });
 
   testWidgets('auto-selection waits for explicit original loading',
@@ -103,7 +103,7 @@ void main() {
       await _seed(1, at: DateTime.now().subtract(const Duration(days: 20)));
     }
     await _seed(2);
-    final key = GlobalKey<DropdownSearchState<int>>();
+    final key = GlobalKey<SelectorPlusState<int>>();
     final changed = <int?>[];
     var requests = 0;
     await _mount(tester, key, loadMode: ItemsLoadMode.manual, items: (_, __) {
@@ -116,7 +116,7 @@ void main() {
     expect(await _counts(), {'1': 3, '2': 1});
 
     await tester.pumpWidget(const SizedBox.shrink());
-    await _mount(tester, GlobalKey<DropdownSearchState<int>>(),
+    await _mount(tester, GlobalKey<SelectorPlusState<int>>(),
         smartProps: _props(range: const Duration(days: 30)));
     expect(find.text('1'), findsOneWidget);
   });
@@ -125,12 +125,12 @@ void main() {
     await _seed(1);
     await _seed(2);
     var changes = 0;
-    final key = GlobalKey<DropdownSearchState<int>>();
+    final key = GlobalKey<SelectorPlusState<int>>();
     await _mount(tester, key, onChanged: (_) => changes++);
     expect(key.currentState!.getSelectedItem, isNull);
     expect(changes, 0);
     await tester.pumpWidget(const SizedBox.shrink());
-    await DropdownSearchCache.clearSmartSelection();
+    await SelectorPlusCache.clearSmartSelection();
     await _mount(tester, key, onChanged: (_) => changes++);
     expect(key.currentState!.getSelectedItem, isNull);
     expect(changes, 0);
@@ -139,7 +139,7 @@ void main() {
   testWidgets('explicit values win and clearing does not rerun startup',
       (tester) async {
     await _seed(2);
-    final key = GlobalKey<DropdownSearchState<int>>();
+    final key = GlobalKey<SelectorPlusState<int>>();
     final changed = <int?>[];
     await _mount(tester, key, selected: 1, onChanged: changed.add);
     expect(key.currentState!.getSelectedItem, 1);
@@ -155,7 +155,7 @@ void main() {
     await _seed(2);
     var vetoes = 0;
     var changes = 0;
-    final key = GlobalKey<DropdownSearchState<int>>();
+    final key = GlobalKey<SelectorPlusState<int>>();
     await _mount(tester, key,
         beforeChange: (old, next) async {
           expectSync(old, isNull);
@@ -173,14 +173,14 @@ void main() {
   testWidgets('explicit clearing before startup runs cancels preselection',
       (tester) async {
     await _seed(2);
-    final key = GlobalKey<DropdownSearchState<int>>();
+    final key = GlobalKey<SelectorPlusState<int>>();
     await tester.pumpWidget(MaterialApp(home: Scaffold(body: Builder(
       builder: (context) {
         // Register before the dropdown's own first-frame startup callback.
         WidgetsBinding.instance.addPostFrameCallback((_) {
           key.currentState!.clear();
         });
-        return DropdownSearch<int>(
+        return SelectorPlus<int>(
           key: key,
           smartSelectionProps: _props(),
           items: (_, __) => [1, 2, 3],
@@ -194,11 +194,11 @@ void main() {
   testWidgets('custom objects restore and share history through stable IDs',
       (tester) async {
     await _seed(2);
-    final key = GlobalKey<DropdownSearchState<_Choice>>();
+    final key = GlobalKey<SelectorPlusState<_Choice>>();
     final changes = <_Choice?>[];
     await tester.pumpWidget(MaterialApp(
         home: Scaffold(
-      body: DropdownSearch<_Choice>(
+      body: SelectorPlus<_Choice>(
         key: key,
         items: (_, __) => [const _Choice(1, 'One'), const _Choice(2, 'Two')],
         compareFn: (a, b) => a.id == b.id,
@@ -219,7 +219,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(key.currentState!.getSelectedItem!.id, 2);
     expect(changes.single!.label, 'Two');
-    key.currentState!.openDropDownSearch();
+    key.currentState!.openSelectorPlus();
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(ListTile, 'Two'));
     await tester.pumpAndSettle();
@@ -241,7 +241,7 @@ void main() {
         (tester) async {
       await _seed(2);
       final decision = Completer<bool?>();
-      final key = GlobalKey<DropdownSearchState<int>>();
+      final key = GlobalKey<SelectorPlusState<int>>();
       var asked = false;
       await _mount(tester, key, beforeChange: (_, next) {
         if (next != 2) return Future.value(true);
@@ -257,17 +257,17 @@ void main() {
           key.currentState!.clear();
           break;
         case 'popup':
-          key.currentState!.openDropDownSearch();
+          key.currentState!.openSelectorPlus();
           break;
         case 'cache':
-          await DropdownSearchCache.clearSmartSelection(tag: _tag);
+          await SelectorPlusCache.clearSmartSelection(tag: _tag);
           break;
         case 'expired-cache':
-          await DropdownSearchCache.clearSmartSelection(
+          await SelectorPlusCache.clearSmartSelection(
               tag: _tag, olderThan: const Duration(days: 7));
           break;
         case 'other-tag':
-          await DropdownSearchCache.clearSmartSelection(tag: 'other');
+          await SelectorPlusCache.clearSmartSelection(tag: 'other');
           break;
         case 'configuration':
           await _mount(tester, key, smartProps: _props(tag: 'new'));
@@ -288,7 +288,7 @@ void main() {
                     : isNull);
       }
       if (action == 'popup') {
-        key.currentState!.closeDropDownSearch();
+        key.currentState!.closeSelectorPlus();
         await tester.pumpAndSettle();
       }
       expect(tester.takeException(), isNull);
@@ -300,9 +300,9 @@ void main() {
     await _seed(2);
     final gate = Completer<void>();
     backend.readGate = gate;
-    final key = GlobalKey<DropdownSearchState<int>>();
+    final key = GlobalKey<SelectorPlusState<int>>();
     await _mount(tester, key);
-    final clearing = DropdownSearchCache.clearSmartSelection(tag: _tag);
+    final clearing = SelectorPlusCache.clearSmartSelection(tag: _tag);
     gate.complete();
     await tester.pumpAndSettle();
     await clearing;
@@ -313,7 +313,7 @@ void main() {
   testWidgets(
       'repeated user selections count even when the value stays the same',
       (tester) async {
-    final key = GlobalKey<DropdownSearchState<int>>();
+    final key = GlobalKey<SelectorPlusState<int>>();
     await _mount(tester, key, selected: 2);
     await _tapItem(tester, key, 2);
     await _tapItem(tester, key, 2);
@@ -324,7 +324,7 @@ void main() {
   });
 
   testWidgets('vetoed item taps still count', (tester) async {
-    final key = GlobalKey<DropdownSearchState<int>>();
+    final key = GlobalKey<SelectorPlusState<int>>();
     await _mount(tester, key,
         selected: 1, beforeChange: (_, __) async => false);
     await _tapItem(tester, key, 2);
@@ -335,21 +335,21 @@ void main() {
   testWidgets(
       'programmatic changes and automatic one-item selection do not count',
       (tester) async {
-    final key = GlobalKey<DropdownSearchState<int>>();
+    final key = GlobalKey<SelectorPlusState<int>>();
     await _mount(tester, key,
         items: (_, __) => [2],
         popupProps: const PopupProps.dialog(
             itemClickProps: ClickProps(autoSelectIfOnlyOne: true)));
     key.currentState!.changeSelectedItem(1);
     key.currentState!.clear();
-    key.currentState!.openDropDownSearch();
+    key.currentState!.openSelectorPlus();
     await tester.pumpAndSettle();
     expect(key.currentState!.getSelectedItem, 2);
     expect(await _counts(), isEmpty);
   });
 
   testWidgets('field suggestions count as user taps', (tester) async {
-    final key = GlobalKey<DropdownSearchState<int>>();
+    final key = GlobalKey<SelectorPlusState<int>>();
     await _mount(tester, key,
         popupProps: PopupProps.dialog(
             suggestedItemProps: SuggestedItemProps(
@@ -365,7 +365,7 @@ void main() {
 
   testWidgets('pin controls do not count and clearing keeps displayed pins',
       (tester) async {
-    final key = GlobalKey<DropdownSearchState<int>>();
+    final key = GlobalKey<SelectorPlusState<int>>();
     await _mount(tester, key,
         popupProps: PopupProps.dialog(
             pinnedItemsProps: PinnedItemsProps(
@@ -374,7 +374,7 @@ void main() {
           pinnedItemsEntityTransformer: int.parse,
           pinnedItemsStringTransformer: (item) => '$item',
         )));
-    key.currentState!.openDropDownSearch();
+    key.currentState!.openSelectorPlus();
     await tester.pumpAndSettle();
     await tester.tap(find.descendant(
         of: find.widgetWithText(ListTile, '2'),
@@ -382,16 +382,16 @@ void main() {
     await tester.pumpAndSettle();
     expect(await _counts(), isEmpty);
     expect(key.currentState!.getPopupState!.pinnedItems, [2]);
-    await DropdownSearchCache.clearPinnedItems(tag: _tag);
+    await SelectorPlusCache.clearPinnedItems(tag: _tag);
     expect(key.currentState!.getPopupState!.pinnedItems, [2]);
-    key.currentState!.closeDropDownSearch();
+    key.currentState!.closeSelectorPlus();
     await tester.pumpAndSettle();
-    key.currentState!.openDropDownSearch();
+    key.currentState!.openSelectorPlus();
     await tester.pumpAndSettle();
     expect(key.currentState!.getPopupState!.pinnedItems, isEmpty);
     await tester.tap(find.widgetWithText(ListTile, '2'));
     await tester.pumpAndSettle();
-    await DropdownSearchCache.clearAll();
+    await SelectorPlusCache.clearAll();
     expect(key.currentState!.getSelectedItem, 2);
     expect(await _counts(), isEmpty);
   });
@@ -399,7 +399,7 @@ void main() {
   testWidgets('disabled and unrestorable leaders are not selected',
       (tester) async {
     await _seed(2);
-    final key = GlobalKey<DropdownSearchState<int>>();
+    final key = GlobalKey<SelectorPlusState<int>>();
     await _mount(tester, key,
         popupProps: PopupProps.dialog(disabledItemFn: (item) => item == 2));
     expect(key.currentState!.getSelectedItem, isNull);
@@ -420,7 +420,7 @@ void main() {
         (tester) async {
       backend.failReads = failure == 'read';
       backend.failWrites = failure == 'write';
-      final key = GlobalKey<DropdownSearchState<int>>();
+      final key = GlobalKey<SelectorPlusState<int>>();
       await _mount(tester, key);
       await _tapItem(tester, key, 2);
       expect(key.currentState!.getSelectedItem, 2);

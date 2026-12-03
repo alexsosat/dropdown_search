@@ -1,12 +1,12 @@
 import 'data/data_sources/pinned_items_database.dart';
 import 'data/data_sources/smart_selection_database.dart';
 
-/// Clears persisted dropdown history without changing current selections.
+/// Clears persisted selector history without changing current selections.
 ///
 /// Omit [tag] to clear every tag. Item-provider caches and unrelated shared
 /// preferences are preserved. Open popups keep their currently displayed pins;
 /// reopening them loads the cleared history.
-class DropdownSearchCache {
+class SelectorPlusCache {
   /// With [olderThan], removes only usage strictly older than that duration.
   /// The duration must be positive; usage at the cutoff is preserved.
   static Future<void> clearSmartSelection({

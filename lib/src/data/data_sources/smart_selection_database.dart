@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'dropdown_cache_storage.dart';
+import 'selector_cache_storage.dart';
 
 class SmartSelectionUsage {
   final String id;
@@ -50,7 +50,7 @@ class SmartSelectionDatabase {
     DateTime? at,
   }) {
     final timestamp = (at ?? DateTime.now()).toUtc().microsecondsSinceEpoch;
-    return DropdownCacheStorage.run(() async {
+    return SelectorCacheStorage.run(() async {
       final prefs = SharedPreferencesAsync();
       final history = await _read(prefs, tag);
       final records = history.putIfAbsent(item, () => []);
@@ -60,7 +60,7 @@ class SmartSelectionDatabase {
         records.add({'at': timestamp, 'count': 1});
       }
       await prefs.setString('$_prefix$tag', jsonEncode(history));
-      DropdownCacheStorage.notifySmartChanged(tag);
+      SelectorCacheStorage.notifySmartChanged(tag);
     });
   }
 
@@ -77,7 +77,7 @@ class SmartSelectionDatabase {
     }
     final end = (now ?? DateTime.now()).toUtc().microsecondsSinceEpoch;
     final start = end - usageRange.inMicroseconds;
-    return DropdownCacheStorage.run(() async {
+    return SelectorCacheStorage.run(() async {
       final prefs = SharedPreferencesAsync();
       final history = await _read(prefs, tag);
       if (validItems != null && (isCurrent?.call() ?? true)) {
@@ -89,7 +89,7 @@ class SmartSelectionDatabase {
           } else {
             await prefs.setString('$_prefix$tag', jsonEncode(history));
           }
-          DropdownCacheStorage.notifySmartChanged(tag);
+          SelectorCacheStorage.notifySmartChanged(tag);
         }
       }
       final result = <SmartSelectionUsage>[];
@@ -128,7 +128,7 @@ class SmartSelectionDatabase {
     }
     final end = (now ?? DateTime.now()).toUtc().microsecondsSinceEpoch;
     final start = end - usageRange.inMicroseconds;
-    return DropdownCacheStorage.run(() async {
+    return SelectorCacheStorage.run(() async {
       final history = await _read(SharedPreferencesAsync(), tag);
       String? winner;
       var highest = 0;
@@ -160,8 +160,8 @@ class SmartSelectionDatabase {
         ? null
         : (now ?? DateTime.now()).toUtc().microsecondsSinceEpoch -
             olderThan.inMicroseconds;
-    DropdownCacheStorage.invalidateSmartSelection(tag);
-    return DropdownCacheStorage.run(() async {
+    SelectorCacheStorage.invalidateSmartSelection(tag);
+    return SelectorCacheStorage.run(() async {
       final prefs = SharedPreferencesAsync();
       if (cutoff != null) {
         final tags = tag != null
@@ -181,23 +181,23 @@ class SmartSelectionDatabase {
           final key = '$_prefix$historyTag';
           if (history.isEmpty) {
             await prefs.remove(key);
-            DropdownCacheStorage.notifySmartChanged(historyTag);
+            SelectorCacheStorage.notifySmartChanged(historyTag);
           } else if (changed) {
             await prefs.setString(key, jsonEncode(history));
-            DropdownCacheStorage.notifySmartChanged(historyTag);
+            SelectorCacheStorage.notifySmartChanged(historyTag);
           }
         }
         return;
       }
       if (tag != null) {
         await prefs.remove('$_prefix$tag');
-        DropdownCacheStorage.notifySmartChanged(tag);
+        SelectorCacheStorage.notifySmartChanged(tag);
       } else {
         final keys = await prefs.getKeys();
         final historyKeys =
             keys.where((key) => key.startsWith(_prefix)).toSet();
         if (historyKeys.isNotEmpty) await prefs.clear(allowList: historyKeys);
-        DropdownCacheStorage.notifySmartChanged(null);
+        SelectorCacheStorage.notifySmartChanged(null);
       }
     });
   }

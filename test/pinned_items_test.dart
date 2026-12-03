@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:dropdown_search/dropdown_search.dart';
-import 'package:dropdown_search/src/data/data_sources/pinned_items_database.dart';
+import 'package:selector_plus/selector_plus.dart';
+import 'package:selector_plus/src/data/data_sources/pinned_items_database.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
@@ -32,19 +32,19 @@ Future<void> _mountPopup(WidgetTester tester, Widget popup) async {
 
 Future<void> _showIntPopup(
   WidgetTester tester, {
-  GlobalKey<DropdownSearchPopupState<int>>? popupKey,
+  GlobalKey<SelectorPlusPopupState<int>>? popupKey,
   List<int> items = const [1, 2, 3, 4],
   bool enabled = true,
   bool cacheItems = true,
   bool multiSelection = false,
   List<int> selectedItems = const [],
-  DropdownSearchPopupItemEnabled<int>? disabledItemFn,
+  SelectorPlusPopupItemEnabled<int>? disabledItemFn,
   ValueChanged<List<int>>? onItemsLoaded,
   TextEditingController? searchController,
 }) =>
     _mountPopup(
       tester,
-      DropdownSearchPopup<int>(
+      SelectorPlusPopup<int>(
         key: popupKey,
         items: (filter, loadProps) => List.of(items),
         isMultiSelectionMode: multiSelection,
@@ -86,11 +86,11 @@ void main() {
     testWidgets('cached loading preserves pin ordering and search with $mode',
         (tester) async {
       await _database.save(tag: _tag, items: ['3', '1']);
-      final key = GlobalKey<DropdownSearchState<int>>();
+      final key = GlobalKey<SelectorPlusState<int>>();
       var calls = 0;
       await _mountPopup(
         tester,
-        DropdownSearch<int>(
+        SelectorPlus<int>(
           key: key,
           itemsLoadMode: mode,
           items: (_, __) {
@@ -105,7 +105,7 @@ void main() {
         ),
       );
       if (mode == ItemsLoadMode.manual) await key.currentState!.loadItems();
-      key.currentState!.openDropDownSearch();
+      key.currentState!.openSelectorPlus();
       await tester.pumpAndSettle();
       expect(_rowOrder(tester), ['3', '1', '2', '4']);
       expect(key.currentState!.popupGetItems, [1, 2, 3, 4]);
@@ -121,9 +121,9 @@ void main() {
       await tester.tap(_pinButton(3));
       await tester.pumpAndSettle();
       expect(_rowOrder(tester), ['1', '2', '3', '4']);
-      key.currentState!.closeDropDownSearch();
+      key.currentState!.closeSelectorPlus();
       await tester.pumpAndSettle();
-      key.currentState!.openDropDownSearch();
+      key.currentState!.openSelectorPlus();
       await tester.pumpAndSettle();
       expect(_rowOrder(tester), ['1', '2', '3', '4']);
       expect(calls, 2);
@@ -133,7 +133,7 @@ void main() {
   testWidgets('saved pins share the main list in oldest-pin-first order',
       (tester) async {
     await _database.save(tag: _tag, items: ['3', '1']);
-    final key = GlobalKey<DropdownSearchPopupState<int>>();
+    final key = GlobalKey<SelectorPlusPopupState<int>>();
     final loaded = <List<int>>[];
     await _showIntPopup(tester,
         popupKey: key, onItemsLoaded: (items) => loaded.add(List.of(items)));
@@ -150,7 +150,7 @@ void main() {
 
   testWidgets('pin and unpin reorder immediately and restore source positions',
       (tester) async {
-    final key = GlobalKey<DropdownSearchPopupState<int>>();
+    final key = GlobalKey<SelectorPlusPopupState<int>>();
     await _showIntPopup(tester, popupKey: key);
 
     await tester.tap(_pinButton(3));
@@ -218,7 +218,7 @@ void main() {
   testWidgets('disabled rows cannot be pinned or moved to the top',
       (tester) async {
     await _database.save(tag: _tag, items: ['3', '4']);
-    final key = GlobalKey<DropdownSearchPopupState<int>>();
+    final key = GlobalKey<SelectorPlusPopupState<int>>();
     await _showIntPopup(tester,
         popupKey: key, disabledItemFn: (item) => item == 3);
     expect(_rowOrder(tester), ['4', '1', '2', '3']);
@@ -231,7 +231,7 @@ void main() {
 
   testWidgets('disabled pinning preserves ordinary list order', (tester) async {
     await _database.save(tag: _tag, items: ['3']);
-    final key = GlobalKey<DropdownSearchPopupState<int>>();
+    final key = GlobalKey<SelectorPlusPopupState<int>>();
     await _showIntPopup(tester, enabled: false, popupKey: key);
     key.currentState!.addPinnedItem(4);
     await tester.pumpAndSettle();
@@ -244,12 +244,12 @@ void main() {
       (tester) async {
     await _database.save(tag: _tag, items: ['3', '3']);
     final items = [const _Item(1, 'One'), const _Item(3, 'Three')];
-    final key = GlobalKey<DropdownSearchPopupState<_Item>>();
+    final key = GlobalKey<SelectorPlusPopupState<_Item>>();
     final rendered = <int, _Item>{};
     final pinnedStatus = <int, bool>{};
     await _mountPopup(
       tester,
-      DropdownSearchPopup<_Item>(
+      SelectorPlusPopup<_Item>(
         key: key,
         items: (filter, loadProps) => items,
         compareFn: (a, b) => a.id == b.id,
@@ -289,7 +289,7 @@ void main() {
     final pinsAtLoad = <List<String>>[];
     await _mountPopup(
       tester,
-      DropdownSearchPopup<int>(
+      SelectorPlusPopup<int>(
         items: (filter, loadProps) {
           offsets.add(loadProps!.skip);
           return [1, 2, 3, 4, 5]
@@ -315,7 +315,7 @@ void main() {
   testWidgets('multi-selection stays attached to the correct reordered row',
       (tester) async {
     await _database.save(tag: _tag, items: ['3']);
-    final key = GlobalKey<DropdownSearchPopupState<int>>();
+    final key = GlobalKey<SelectorPlusPopupState<int>>();
     await _showIntPopup(tester,
         popupKey: key, multiSelection: true, selectedItems: [2]);
     expect(_rowOrder(tester), ['3', '1', '2', '4']);
@@ -346,14 +346,14 @@ void main() {
       int? selected;
       await tester.pumpWidget(MaterialApp(
         home: Scaffold(
-          body: DropdownSearch<int>(
+          body: SelectorPlus<int>(
             items: (filter, loadProps) => [1, 2, 3],
             popupProps: entry.value,
             onChanged: (item) => selected = item,
           ),
         ),
       ));
-      await tester.tap(find.byType(DropdownSearch<int>));
+      await tester.tap(find.byType(SelectorPlus<int>));
       await tester.pumpAndSettle();
       expect(_rowOrder(tester), ['3', '1', '2']);
       await tester.tap(find.text('3'));
@@ -367,14 +367,14 @@ void main() {
       (tester) async {
     await _database.save(tag: 'example_pinned_items', items: ['5', '2']);
     await tester.pumpWidget(const MaterialApp(home: SuggestedExample()));
-    await tester.tap(find.byType(DropdownSearch<int>));
+    await tester.tap(find.byType(SelectorPlus<int>));
     await tester.pumpAndSettle();
     expect(_rowOrder(tester), ['5', '2', '1', '3', '4', '6', '7']);
     expect(find.text('5'), findsOneWidget);
     expect(find.byType(ListView), findsOneWidget);
     expect(
         find.descendant(
-            of: find.byType(DropdownSearchPopup<int>),
+            of: find.byType(SelectorPlusPopup<int>),
             matching: find.byType(SingleChildScrollView)),
         findsNothing);
     await tester.tap(find.text('5'));
@@ -384,7 +384,7 @@ void main() {
   testWidgets('closing a popup before scheduled initialization is safe',
       (tester) async {
     await tester.pumpWidget(MaterialApp(
-      home: DropdownSearchPopup<int>(
+      home: SelectorPlusPopup<int>(
         items: (filter, loadProps) => [1, 2],
         popupProps:
             PopupPropsMultiSelection.dialog(pinnedItemsProps: _pinProps()),
@@ -400,7 +400,7 @@ void main() {
     final result = Completer<List<int>>();
     await tester.pumpWidget(MaterialApp(
       home: Scaffold(
-        body: DropdownSearchPopup<int>(
+        body: SelectorPlusPopup<int>(
           items: (filter, loadProps) => result.future,
           popupProps:
               PopupPropsMultiSelection.dialog(pinnedItemsProps: _pinProps()),
