@@ -4,8 +4,8 @@ description: Highly customizable Flutter selector and searchable dropdown with
   popups.
 version: 1.0.0
 homepage: https://github.com/alexsosat
-repository: https://github.com/alexsosat/selector_plus
-issue_tracker: https://github.com/alexsosat/selector_plus/issues
+repository: https://github.com/alexsosat/dropdown_search
+issue_tracker: https://github.com/alexsosat/dropdown_search/issues
 
 environment:
   sdk: ">=3.0.0 <4.0.0"
