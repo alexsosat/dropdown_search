@@ -486,8 +486,18 @@ class SelectorPlusPopupState<T> extends State<SelectorPlusPopup<T>> {
 
     return Container(
       alignment: Alignment.center,
-      child: Text(
-        error?.toString() ?? 'Unknown Error',
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.error_outline),
+          SizedBox(
+            height: 20,
+          ),
+          Text(
+            error?.toString() ?? 'Unknown Error',
+          ),
+        ],
       ),
     );
   }

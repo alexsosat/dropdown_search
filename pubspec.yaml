@@ -2,7 +2,7 @@ name: selector_plus
 description: Highly customizable Flutter selector and searchable dropdown with
   smart selection, item load caching, pinned items, suggestions, and multi-mode
   popups.
-version: 1.0.0
+version: 1.0.1
 homepage: https://github.com/alexsosat
 repository: https://github.com/alexsosat/dropdown_search
 issue_tracker: https://github.com/alexsosat/dropdown_search/issues

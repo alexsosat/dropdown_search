@@ -1,3 +1,8 @@
+## 1.0.1
+
+* Display an error icon above the message in the default popup error view.
+* Add widget tests for single selection and for confirming or dismissing pending changes in multi-selection dialogs.
+
 ## 1.0.0
 
 Initial release of `selector_plus`, inspired by `dropdown_search` by Salim Lachdhaf (`salim-lachdhaf`).
